@@ -1,0 +1,137 @@
+#ifndef FOC_CONTROL_H
+#define FOC_CONTROL_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "main.h"
+#include "adc.h"
+#include "tim.h"
+#include "math.h"
+#include "datatypes.h"
+#include "utilities.h"
+#include "foc_math.h"
+#include "as5047p.h"
+#include "drv8301.h"
+
+
+#define POLE_PAIRS 14
+
+/// * Data structures ---------------------------------------------------------*/
+typedef struct{
+    //Voltage 
+    float va;
+    float vb;
+    float vc;
+    float valpha;
+    float valpha_mod;
+    float valpha_mod_measured;
+    float valpha_mod_filter;
+    float vbeta;
+    float vbeta_mod;
+    float vbeta_mod_measured;
+    float vbeta_mod_filter;
+    float vd;
+    float vd_integral;
+    float vd_mod;
+    float vq;
+    float vq_integral;
+    float vq_mod;
+    float vq_mod_filter;
+    float vbus;
+
+    //Current
+    float ia;
+    float ib;
+    float ic;
+    float ialpha;
+    float ibeta;
+    float id;
+    float id_filter;
+    float iq;
+    float iq_filter;
+    float ibus;
+    float iabs;
+    float iabs_filter;
+
+    //Encoder
+    uint32_t sector_now;
+    float theta_raw;
+    float theta_now;
+    float omega_now;
+    float omega_est;
+    float omega_est_filter;
+    float theta_est_1Ts;
+    float theta_est_2Ts;
+    float theta_est_sin_park;
+    float theta_est_cos_park;
+    float theta_est_sin_invpark;
+    float theta_est_cos_invpark;
+
+    //compensation
+    float encoder_offset;
+    float current_offset[3];
+
+    //others
+    uint16_t adc1_buffer[4];
+    uint16_t adc2_buffer[2];
+    uint16_t adc3_buffer[3];
+
+}mc_state_t;
+
+typedef struct{
+    float foc_current_Kp;
+    float foc_current_Ki;
+    float foc_current_tc;
+
+    float id_target;
+    float iq_target;
+
+    float foc_speed_Kp;
+    float foc_speed_Ki;
+    float foc_speed_Kd;
+
+    float foc_position_Kp;
+    float foc_position_Ki;
+    float foc_position_Kd;
+
+    float max_duty;      // max space vector magnitude limit
+    float max_duty_mos;  // MOS duty cycle must be below this threshold for accurate current sampling
+
+}mc_config_t;
+
+typedef struct{
+    float Ls;
+    float Lq_Ld;
+    float Rs;     // Phase resistance
+    float Psi_f;  // flux linkage
+    
+}mc_motor_param_t;
+
+
+typedef struct{
+    mc_state_t *motor_state;
+    mc_config_t *motor_config;
+    mc_motor_param_t *motor_params;
+}mc_all_params_t;
+
+extern mc_all_params_t motor;
+
+/* Function prototypes -------------------------------------------------------*/
+void foc_init(void);
+void foc_pwm_start(void);
+void foc_pwm_stop(void);
+
+void foc_callibrate_current_sensors(mc_state_t *motor_state);
+void foc_callibrate_encoder(mc_state_t *motor_state);
+
+void foc_current_control(mc_all_params_t *motor, float dt);
+void foc_svpwm(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FOC_CONTROL_H */

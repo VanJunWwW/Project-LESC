@@ -110,13 +110,8 @@ void foc_init(void){
  * @param hadc ADC handle
  */
 void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
-    if (hadc->Instance == ADC1) {
+    if (hadc->Instance == ADC1 && system_state == SYS_STATE_RUN) {
         tim5cnt[0][0] = TIM5->CNT;
-
-        if(system_state != SYS_STATE_INIT){
-            //Read encoder and adc data
-            motor_state.theta_raw = (float)as5047p_read_direct();
-        }
 
         motor_state.ia = ((float)ADC1->JDR1 - motor_state.current_offset[0]) * 0.081387f;
         motor_state.ib = ((float)ADC2->JDR1 - motor_state.current_offset[1]) * 0.081387f;
@@ -145,6 +140,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         tim5cnt[1][0] = TIM5->CNT;
 
         // Encoder data processing
+        motor_state.theta_raw = (float)as5047p_read_direct();
         if(motor_state.theta_raw != 0xFFFF){  // if the value is valid, convert it to electrical angle
             //Convert raw reading to electrical angle
             motor_state.theta_now = (motor_state.theta_raw - motor_state.encoder_offset) * 3.83495e-4f * POLE_PAIRS;  
@@ -158,7 +154,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
             
             //LF: Positional PI, u(k) = Kp*e(k) + Ki*sum(e)*ts
             static float theta_err_integral = 0.0f;
-            theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;        
+            theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;
             if(theta_err_integral > 5000) theta_err_integral = 5000;
             if(theta_err_integral < -5000) theta_err_integral = -5000;
             motor_state.omega_est = encoder_pll.Kp * theta_err + theta_err_integral;
@@ -175,10 +171,10 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
             
             
             //pre-calculate sin and cos for next period's Park transform
-            motor_state.theta_est_sin_park = math_fast_sin(motor_state.theta_est_1Ts);
-            motor_state.theta_est_cos_park = math_fast_cos(motor_state.theta_est_1Ts);
-            motor_state.theta_est_sin_invpark = math_fast_sin(motor_state.theta_est_2Ts);
-            motor_state.theta_est_cos_invpark = math_fast_cos(motor_state.theta_est_2Ts);
+            motor_state.theta_est_sin_park = math_fast_sin_LUT((uint16_t)(motor_state.theta_est_1Ts * RAD_TO_14BIT));
+            motor_state.theta_est_cos_park = math_fast_cos_LUT((uint16_t)(motor_state.theta_est_1Ts * RAD_TO_14BIT));
+            motor_state.theta_est_sin_invpark = math_fast_sin_LUT((uint16_t)(motor_state.theta_est_2Ts * RAD_TO_14BIT));
+            motor_state.theta_est_cos_invpark = math_fast_cos_LUT((uint16_t)(motor_state.theta_est_2Ts * RAD_TO_14BIT));
 
         }else{  // if the value is invalid, use estimated angle
            motor_state.omega_now = motor_state.omega_est;

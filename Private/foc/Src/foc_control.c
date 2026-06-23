@@ -37,6 +37,19 @@ mc_all_params_t motor ={
     .motor_params = &motor_params
 };
 
+// Prompt sound series
+utils_beep_t startup_beeps[BEEP_SERIES_LENTH] = {
+	{523, 0.1, 25}, // C5
+    {587, 0.1, 25}, // D5
+    {784, 0.1, 25},  // G5
+    {1047, 0.25, 25}  // C6
+};
+utils_beep_t error_beeps[BEEP_SERIES_LENTH] = {
+    {784, 0.2, 25},  // G5
+    {587, 0.2, 25},  // E5
+    {784, 1.0, 0},
+};
+
 // filters
 math_pll_t encoder_pll = {
     .Kp = 1200.0f,
@@ -63,44 +76,40 @@ void foc_init(void){
 	motor_config.foc_current_Kp = motor_params.Ls * current_bw;
 	motor_config.foc_current_Ki = motor_params.Rs * current_bw;
 
-
-    /*timer init-----------------------------------------------*/
+    // timer init
     HAL_TIM_Base_Start(&htim5);                    // 1MHz Global Timebase
-    HAL_TIM_OC_Start_IT(&htim5, TIM_CHANNEL_1);    // 500Hz interrupt for PC communication
+    HAL_TIM_OC_Start_IT(&htim5, TIM_CHANNEL_1);    // 100Hz interrupt for PC communication
     
     HAL_TIM_Base_Start_IT(&htim1);                 // 20kHz TIM1 update interrupt for PLL angle estimation
 	HAL_TIM_OC_Start(&htim1, TIM_CHANNEL_4);
     
-    /*peripheral init--------------------------------------------------*/
+    // peripheral init
 	drv8301_init();
 
-    /*callibrate------------------------------------------------*/
+    // callibrate
     foc_callibrate_current_sensors(&motor_state);
-    foc_pwm_start();
     foc_callibrate_encoder(&motor_state);
-    foc_pwm_stop();
 
-    /*adc init--------------------------------------------------*/
+    // adc init
     HAL_ADCEx_InjectedStart_IT(&hadc1);            // 20kHz foc calculation interrupt
     HAL_ADCEx_InjectedStart(&hadc2);
     HAL_ADCEx_InjectedStart(&hadc3);
 
-    /*----------------------------------------------------------
-            byte0        byte1        byte2        byte3
-        
-    adc1    vasns        ext1       temp_motor     vref   
+    /*----------------------------------------------------------/
+    /        byte0        byte1        byte2        byte3       /
+    /                                                           /
+    /adc1    vasns        ext1       temp_motor     vref        /
+    /                                                           /
+    /adc2    vbsns        ext2           \           \          /
+    /                                                           /
+    /adc3    vcsns      temp_mos       visns         \          /
+    /----------------------------------------------------------*/
 
-    adc2    vbsns        ext2           \           \
-
-    adc3    vcsns      temp_mos       visns         \
-    ----------------------------------------------------------*/
     HAL_ADC_Start_DMA(&hadc1, (uint32_t*)motor_state.adc1_buffer, 4);
     HAL_ADC_Start_DMA(&hadc2, (uint32_t*)motor_state.adc2_buffer, 2);
     HAL_ADC_Start_DMA(&hadc3, (uint32_t*)motor_state.adc3_buffer, 3);
 
     foc_pwm_start();
-
-    system_state = SYS_STATE_RUN;
 }
 
 
@@ -110,7 +119,7 @@ void foc_init(void){
  * @param hadc ADC handle
  */
 void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
-    if (hadc->Instance == ADC1 && system_state == SYS_STATE_RUN) {
+    if (hadc->Instance == ADC1) {
         tim5cnt[0][0] = TIM5->CNT;
         static uint32_t speed_calc_cnt = 0;
 
@@ -122,15 +131,24 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
         motor_state.vc = (float)motor_state.adc3_buffer[0] * 0.015092f;
         motor_state.vbus = (float)motor_state.adc3_buffer[2] * 0.015092f;
 
-        // run speed control at 2kHz
-        speed_calc_cnt ++;
-        if(speed_calc_cnt >= 10){
+        if(system_state == SYS_STATE_RUN)
+        {
+            // speed loop (2kHz)
+            speed_calc_cnt ++;
+            if(speed_calc_cnt >= 10){
             speed_calc_cnt = 0;
             foc_speed_control(&motor, SPEED_LOOP_Ts);
+            }
+            // current loop (20kHz)
+            foc_current_control(&motor, FOC_Ts);
         }
-
-        // run foc control loop
-        foc_current_control(&motor, FOC_Ts);
+        else if(system_state == SYS_STATE_INIT){
+            if(utils_beep_series(startup_beeps, BEEP_SERIES_LENTH, &motor_config.iq_target, FOC_Ts) == 0) system_state = SYS_STATE_RUN;
+            else foc_current_control(&motor, FOC_Ts);
+        }
+        else if(system_state == SYS_STATE_ERROR){
+            //utils_beep_series(beep_series, BEEP_SERIES_LENTH, &motor_config.iq_target, FOC_Ts);
+        }
 
         // CPU load measurement
         tim5cnt[0][1] = TIM5->CNT;
@@ -144,7 +162,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
  * @param htim Timer handle
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
-    if (htim->Instance == TIM1 && system_state == SYS_STATE_RUN) {
+    if (htim->Instance == TIM1){
         tim5cnt[1][0] = TIM5->CNT;
         static float encoder_err_cnt = 0;
 
@@ -562,6 +580,7 @@ void foc_callibrate_current_sensors(mc_state_t *motor_state){
 }
 
 void foc_callibrate_encoder(mc_state_t *motor_state){
+    foc_pwm_start();
     motor_state->encoder_offset = 0.0f;  // reset encoder offset before calibration
     foc_svpwm(0.032f, 0.0f, 0.95f, 4200);
     HAL_Delay(500);  // wait for the motor to align
@@ -569,4 +588,5 @@ void foc_callibrate_encoder(mc_state_t *motor_state){
     HAL_Delay(20);  // wait for the motor to align
     motor_state->encoder_offset = as5047p_read_direct();
     foc_svpwm(0.0f, 0.0f, 0.95f, 4200);  // stop the motor
+    foc_pwm_stop();
 }

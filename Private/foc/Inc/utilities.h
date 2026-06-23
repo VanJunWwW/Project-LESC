@@ -15,6 +15,7 @@ extern "C" {
 
 /* macros --------------------------------------------------------------*/
 #define VOFA_MAXLENTH    30
+#define BEEP_SERIES_LENTH    4
 
 /* macro functions */
 #define UTILS_LPF_FAST(value,sample,alpha)     (value -= (alpha * (value - sample)))
@@ -26,6 +27,13 @@ typedef struct __attribute__((packed)){
     uint8_t tail[4];
 } utils_vofa_t;
 
+typedef struct {
+    float freq;
+    float duration;
+    float Amplitude;
+} utils_beep_t;
+
+
 
 // Function prototypes -------------------------------------------------------*/
 //communication
@@ -34,7 +42,7 @@ void vofa_Senddata(utils_vofa_t *data);
 //Other utilities
 void blink_LED_R(int swaptime, int times);
 void blink_LED_B(int swaptime, int times);
-void utils_beep(int freq, int duration_ms);
+uint32_t utils_beep_series(utils_beep_t *beep_config, uint32_t length, float *output, float dt);
 
 #ifdef __cplusplus
 }

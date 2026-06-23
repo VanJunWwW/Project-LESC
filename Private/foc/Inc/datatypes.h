@@ -54,22 +54,6 @@ typedef enum{
     CC_DECOUPLING_CROSS_BEMF
 } cc_decoupling_mode_e;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifdef __cplusplus
 }
 #endif

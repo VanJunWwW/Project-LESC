@@ -132,17 +132,19 @@ const float math_sin_table_f[1024] = {
 };
 
 /**
- * @brief Clamps an integer value between a minimum and maximum.
- * @param value Pointer to the integer value to clamp.
+ * @brief Clamps a float value between a minimum and maximum.
+ * @param value Pointer to the float value to clamp.
  * @param min The minimum value to clamp to.
  * @param max The maximum value to clamp to.
  */
-void math_clamp_number_int(int *value, int min, int max) {
-    if (*value < min) {
-        *value = min;
-    } else if (*value > max) {
-        *value = max;
-    }
+float math_clamp_number(float value, float min, float max) {
+    if (value < min) {
+		return min;
+    } else if (value > max) {
+        return max;
+    }else{
+		return value;
+	}
 }
 
 /**

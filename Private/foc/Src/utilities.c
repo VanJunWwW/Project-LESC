@@ -33,9 +33,9 @@ void vofa_Senddata(utils_vofa_t *data){
 	data->vofa_senddata[9] = motor_state.vbus;
 
 	data->vofa_senddata[10] = motor_state.theta_now;
-	data->vofa_senddata[11] = motor_state.theta_est_1Ts;
-	data->vofa_senddata[12] = motor_state.theta_est_2Ts;
-	data->vofa_senddata[13] = motor_state.omega_est_filter * 9.5493f;  // convert to erpm
+	data->vofa_senddata[11] = motor_state.theta_park;
+	data->vofa_senddata[12] = motor_state.theta_invpark;
+	data->vofa_senddata[13] = motor_state.omega_est_filter; // * 9.5493f;  // convert to erpm
 	data->vofa_senddata[14] = motor_state.id;
 	data->vofa_senddata[15] = motor_state.iq;
 	data->vofa_senddata[16] = motor_state.vd;
@@ -47,8 +47,8 @@ void vofa_Senddata(utils_vofa_t *data){
 	data->vofa_senddata[21] = TIM1->CCR2;
 	data->vofa_senddata[22] = TIM1->CCR3;
 	data->vofa_senddata[23] = motor_state.encoder_offset;
-	data->vofa_senddata[24] = motor_state.theta_est_sin_park;
-	data->vofa_senddata[25] = motor_state.theta_est_cos_park;
+	data->vofa_senddata[24] = motor_state.theta_park_sin;
+	data->vofa_senddata[25] = motor_state.theta_park_cos;
 	data->vofa_senddata[26] = motor_state.ialpha;
 	data->vofa_senddata[27] = motor_state.ibeta;
 	data->vofa_senddata[28] = motor_state.valpha;
@@ -95,3 +95,6 @@ void blink_LED_B(int swaptime, int times) {
 	}
 }
 
+void utils_beep(int freq, int duration_ms){
+	
+}

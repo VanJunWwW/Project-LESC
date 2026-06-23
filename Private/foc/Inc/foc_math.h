@@ -40,7 +40,7 @@ typedef struct{
 extern const float math_sin_table_f[1024];
 
 /* Function prototypes -------------------------------------------------------*/
-void math_clamp_number_int(int *value, int min, int max);
+float math_clamp_number(float value, float min, float max);
 float math_fast_sin(float angle);
 float math_fast_cos(float angle); 
 float math_lpf_first_order(float input, math_lpf_first_order_t *lpf);

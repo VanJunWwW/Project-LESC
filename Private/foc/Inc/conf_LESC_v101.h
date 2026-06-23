@@ -17,7 +17,8 @@ extern "C" {
 //#define GET_VIN()            ((V_ref / 4095.0) * (float)ADC_Value[ADC_IND_VIN_SENS] * ((VISNS_R1 + VISNS_R2) / VISNS_R2))
 
 #define POLE_PAIRS           14
-#define FOC_Ts               50e-6f
+#define FOC_Ts               5e-5f  // 20kHz
+#define SPEED_LOOP_Ts        5e-4f  // 2kHz
 
 #ifdef __cplusplus
 }

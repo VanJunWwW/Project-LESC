@@ -34,6 +34,7 @@ void vofa_Senddata(utils_vofa_t *data);
 //Other utilities
 void blink_LED_R(int swaptime, int times);
 void blink_LED_B(int swaptime, int times);
+void utils_beep(int freq, int duration_ms);
 
 #ifdef __cplusplus
 }

@@ -33,10 +33,8 @@ typedef struct{
     float vbeta_mod_measured;
     float vbeta_mod_filter;
     float vd;
-    float vd_integral;
     float vd_mod;
     float vq;
-    float vq_integral;
     float vq_mod;
     float vq_mod_filter;
     float vbus;
@@ -59,15 +57,14 @@ typedef struct{
     uint32_t sector_now;
     float theta_raw;
     float theta_now;
-    float omega_now;
     float omega_est;
     float omega_est_filter;
-    float theta_est_1Ts;
-    float theta_est_2Ts;
-    float theta_est_sin_park;
-    float theta_est_cos_park;
-    float theta_est_sin_invpark;
-    float theta_est_cos_invpark;
+    float theta_park;
+    float theta_invpark;
+    float theta_park_sin;
+    float theta_park_cos;
+    float theta_invpark_sin;
+    float theta_invpark_cos;
 
     //compensation
     float encoder_offset;
@@ -81,20 +78,28 @@ typedef struct{
 }mc_state_t;
 
 typedef struct{
+    // current loop
     float foc_current_Kp;
     float foc_current_Ki;
     float foc_current_tc;
-
     float id_target;
     float iq_target;
 
+    // speed loop
     float foc_speed_Kp;
     float foc_speed_Ki;
     float foc_speed_Kd;
+    float omega_target;
+    float omega_slope;
+    float omega_min;
+    float omega_max;
 
+    // position loop
     float foc_position_Kp;
     float foc_position_Ki;
     float foc_position_Kd;
+
+    float position_target;
 
     float max_duty;      // max space vector magnitude limit
     float max_duty_mos;  // MOS duty cycle must be below this threshold for accurate current sampling
@@ -127,6 +132,7 @@ void foc_callibrate_current_sensors(mc_state_t *motor_state);
 void foc_callibrate_encoder(mc_state_t *motor_state);
 
 void foc_current_control(mc_all_params_t *motor, float dt);
+void foc_speed_control(mc_all_params_t *motor, float dt);
 void foc_svpwm(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max);
 
 

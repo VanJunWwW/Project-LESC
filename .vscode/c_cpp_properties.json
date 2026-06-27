@@ -3,31 +3,35 @@
         {
             "name": "Project LESC version1.0.1",
             "includePath": [
+                // STM32F4 HAL Library
                 "e:\\Projects\\Project-LESC\\Core\\Inc",
                 "e:\\Projects\\Project-LESC\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
                 "e:\\Projects\\Project-LESC\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\Legacy",
                 "e:\\Projects\\Project-LESC\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
                 "e:\\Projects\\Project-LESC\\Drivers\\CMSIS\\Include",
-                "e:\\Projects\\Project-LESC\\Core\\Src",
+                "e:\\Projects\\Project-LESC\\MDK-ARM",
+                // My FOC Library
                 "e:\\Projects\\Project-LESC\\Private\\foc\\Inc",
-                "e:\\Projects\\Project-LESC\\Private\\foc\\Src",
                 "e:\\Projects\\Project-LESC\\Private\\peripheral",
                 "e:\\Projects\\Project-LESC\\Private\\peripheral\\encoder\\Inc",
-                "e:\\Projects\\Project-LESC\\Private\\peripheral\\encoder\\Src",
                 "e:\\Projects\\Project-LESC\\Private\\peripheral\\drive\\Inc",
-                "e:\\Projects\\Project-LESC\\Private\\peripheral\\drive\\Src",
+                // USB Device Library
                 "e:\\Projects\\Project-LESC\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc",
                 "e:\\Projects\\Project-LESC\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Src",
                 "e:\\Projects\\Project-LESC\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc",
                 "e:\\Projects\\Project-LESC\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Src",
                 "e:\\Projects\\Project-LESC\\USB_DEVICE\\App",
                 "e:\\Projects\\Project-LESC\\USB_DEVICE\\Target",
+                // FreeRTOS
+                "e:\\Projects\\Project-LESC\\Middlewares\\Third_Party\\FreeRTOS\\Source\\CMSIS_RTOS_V2",
+                "e:\\Projects\\Project-LESC\\Middlewares\\Third_Party\\FreeRTOS\\Source\\Include",
+                "e:\\Projects\\Project-LESC\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F",
+                // Keil ARMCLANG
                 "D:\\Keil_v5\\ARM\\ARMCLANG\\include",
                 "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\arm_linux",
                 "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\arm_linux_compat",
-                "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\libcxx",
-                "e:\\Projects\\Project-LESC\\MDK-ARM",
-                "e:\\Projects\\Project-LESC\\Drivers\\STM32F4xx_HAL_Driver\\Src"
+                "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\libcxx"
+                
             ],
             "defines": [
                 "USE_HAL_DRIVER",

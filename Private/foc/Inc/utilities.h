@@ -33,8 +33,6 @@ typedef struct {
     float Amplitude;
 } utils_beep_t;
 
-
-
 // Function prototypes -------------------------------------------------------*/
 //communication
 void vofa_Senddata(utils_vofa_t *data);

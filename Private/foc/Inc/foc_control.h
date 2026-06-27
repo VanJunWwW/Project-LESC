@@ -121,7 +121,14 @@ typedef struct{
     mc_motor_param_t *motor_params;
 }mc_all_params_t;
 
+extern mc_state_t motor_state;
+extern mc_config_t motor_config;
+extern mc_motor_param_t motor_params;
 extern mc_all_params_t motor;
+
+extern volatile uint32_t micros_cnt;
+extern uint32_t tim5cnt[10][2];
+extern uint32_t timegap[10];
 
 /* Function prototypes -------------------------------------------------------*/
 void foc_init(void);

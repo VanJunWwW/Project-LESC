@@ -62,8 +62,10 @@ system_state_e system_state;
 fault_state_e fault_state;
 cc_decoupling_mode_e foc_cc_decoupling_mode = CC_DECOUPLING_CROSS_BEMF;
 
-extern uint32_t tim5cnt[10][2];
-extern uint32_t timegap[10];
+// variables
+volatile uint32_t micros_cnt;
+uint32_t tim5cnt[10][2];
+uint32_t timegap[10];
 
 /**
  * @brief Initializes the FOC control
@@ -77,8 +79,7 @@ void foc_init(void){
 	motor_config.foc_current_Ki = motor_params.Rs * current_bw;
 
     // timer init
-    HAL_TIM_Base_Start(&htim5);                    // 1MHz Global Timebase
-    HAL_TIM_OC_Start_IT(&htim5, TIM_CHANNEL_1);    // 100Hz interrupt for PC communication
+    HAL_TIM_Base_Start_IT(&htim5);                 // 1MHz Global Timebase
     
     HAL_TIM_Base_Start_IT(&htim1);                 // 20kHz TIM1 update interrupt for PLL angle estimation
 	HAL_TIM_OC_Start(&htim1, TIM_CHANNEL_4);
@@ -162,7 +163,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
  * @param htim Timer handle
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
-    if (htim->Instance == TIM1){
+    if (htim->Instance == TIM1){  // 20kHz TIM1 update interrupt for PLL angle estimation
         tim5cnt[1][0] = TIM5->CNT;
         static float encoder_err_cnt = 0;
 
@@ -223,6 +224,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         // CPU load measurement
         tim5cnt[1][1] = TIM5->CNT;
         timegap[1] = tim5cnt[1][1] - tim5cnt[1][0];
+    }
+    if (htim->Instance == TIM2){
+        HAL_IncTick();
     }
 }
 

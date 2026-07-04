@@ -61,8 +61,7 @@ project\ lesc\ version1.0.1/main.o: ..\Core\Src\main.c ..\Core\Inc\main.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ioreq.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h \
-  ..\Private\foc\Inc\foc_math.h \
+  ..\Private\foc\Inc\foc_math.h ..\Private\foc\Inc\foc_interface.h \
   ..\Private\peripheral\encoder\Inc\as5047p.h \
   ..\Private\peripheral\sw_spi.h \
-  ..\Private\peripheral\drive\Inc\drv8301.h \
-  ..\Private\foc\Inc\foc_interface.h
+  ..\Private\peripheral\drive\Inc\drv8301.h

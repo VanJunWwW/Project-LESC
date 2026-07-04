@@ -38,8 +38,9 @@ typedef struct {
 void vofa_Senddata(utils_vofa_t *data);
 
 //Other utilities
-void blink_LED_R(int swaptime, int times);
-void blink_LED_B(int swaptime, int times);
+uint16_t utils_crc16(const uint8_t *data, size_t length);
+void utils_blink_LED_R(int swaptime, int times);
+void utils_blink_LED_B(int swaptime, int times);
 uint32_t utils_beep_series(utils_beep_t *beep_config, uint32_t length, float *output, float dt);
 
 #ifdef __cplusplus

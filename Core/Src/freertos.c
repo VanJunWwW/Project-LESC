@@ -25,7 +25,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "foc_interface.h"
+#include "usbd_cdc.h"
+#include "usbd_cdc_if.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -35,7 +37,12 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+typedef struct {
+    uint32_t error;
+    uint32_t success;
+} test_state_t;
 
+test_state_t test_state = {0};
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -112,17 +119,18 @@ void MX_FREERTOS_Init(void) {
   * @retval None
   */
 /* USER CODE END Header_Start_Task_USB */
-__weak void Start_Task_USB(void *argument)
-{
-  /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
-  /* USER CODE BEGIN Start_Task_USB */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END Start_Task_USB */
+void Start_Task_USB(void *argument){
+    TickType_t last_wake_time = xTaskGetTickCount();
+
+    for(;;){
+        interface_send_t *telemetry = &interface_telemetry[read_buffer_index];
+        if (CDC_Transmit_FS((uint8_t*)telemetry, sizeof(*telemetry)) != USBD_OK){
+            test_state.error = 1;
+        }else{
+            test_state.success = 1;
+        }
+        vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(2));
+    }
 }
 
 /* Private application code --------------------------------------------------*/

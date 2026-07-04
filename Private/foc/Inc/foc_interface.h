@@ -11,18 +11,25 @@ extern "C" {
 #include "foc_control.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "utilities.h"
 
-typedef struct{
-    volatile uint8_t cdc_transmit_ready;
-    float telemetry_data[30];
-}interface_telemetry_t;
-extern interface_telemetry_t interface_telemetry;
+typedef struct __attribute__((packed)){
+    uint8_t header[2];  // header bytes 0xAA, 0x55
+    uint32_t timestamp;
+    uint16_t length;
+    float data[60];
+    uint32_t sequence;
+    uint16_t flag;
+    uint16_t crc;
+} interface_send_t;
 
+extern interface_send_t interface_telemetry[2];
 extern USBD_HandleTypeDef hUsbDeviceFS;
-extern mc_state_t motor_state;
+extern volatile uint8_t writr_buffer_index;
+extern volatile uint8_t read_buffer_index;
 
 
-void interface_send_telemetry(void);
+void interface_telemetry_update();
 
 #ifdef __cplusplus
 }

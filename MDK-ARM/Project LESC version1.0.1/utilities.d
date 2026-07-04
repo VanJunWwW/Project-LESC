@@ -49,7 +49,16 @@ project\ lesc\ version1.0.1/utilities.o: ..\Private\foc\Src\utilities.c \
   ..\Private\foc\Inc\foc_control.h ..\Core\Inc\adc.h ..\Core\Inc\tim.h \
   D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
   ..\Private\foc\Inc\datatypes.h ..\Private\foc\Inc\conf_LESC_v101.h \
-  ..\Private\foc\Inc\foc_math.h \
+  ..\Private\foc\Inc\foc_math.h ..\Private\foc\Inc\foc_interface.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\FreeRTOS.h \
+  ..\Core\Inc\FreeRTOSConfig.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\projdefs.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\portable.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\deprecated_definitions.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\portable\RVDS\ARM_CM4F\portmacro.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_wrappers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\list.h \
   ..\Private\peripheral\encoder\Inc\as5047p.h \
   ..\Private\peripheral\sw_spi.h \
   ..\Private\peripheral\drive\Inc\drv8301.h

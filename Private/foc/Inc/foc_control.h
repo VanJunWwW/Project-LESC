@@ -12,6 +12,7 @@ extern "C" {
 #include "datatypes.h"
 #include "utilities.h"
 #include "foc_math.h"
+#include "foc_interface.h"
 #include "as5047p.h"
 #include "drv8301.h"
 
@@ -140,6 +141,12 @@ void foc_callibrate_encoder(mc_state_t *motor_state);
 
 void foc_current_control(mc_all_params_t *motor, float dt);
 void foc_speed_control(mc_all_params_t *motor, float dt);
+void foc_position_control(mc_all_params_t *motor, float dt);
+
+//void foc_measure_Resistance();
+//void foc_measure_Inductance();
+//void foc_measure_FluxLinkage();
+
 void foc_svpwm(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max);
 
 

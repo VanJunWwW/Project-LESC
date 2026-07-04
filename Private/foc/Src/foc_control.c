@@ -123,6 +123,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
     if (hadc->Instance == ADC1) {
         tim5cnt[0][0] = TIM5->CNT;
         static uint32_t speed_calc_cnt = 0;
+        static uint32_t telemetry_update_cnt = 0;
 
         motor_state.ia = ((float)ADC1->JDR1 - motor_state.current_offset[0]) * 0.081387f;
         motor_state.ib = ((float)ADC2->JDR1 - motor_state.current_offset[1]) * 0.081387f;
@@ -151,6 +152,12 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
             //utils_beep_series(beep_series, BEEP_SERIES_LENTH, &motor_config.iq_target, FOC_Ts);
         }
 
+        // update telemetry
+        telemetry_update_cnt ++;
+        if(telemetry_update_cnt >= 20){  // 1kHz telemetry update
+            telemetry_update_cnt = 0;
+            interface_telemetry_update();
+        }
         // CPU load measurement
         tim5cnt[0][1] = TIM5->CNT;
         timegap[0] = tim5cnt[0][1] - tim5cnt[0][0];
@@ -217,7 +224,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
                 foc_pwm_stop();
                 fault_state = FAULT_ENCODER;
                 system_state = SYS_STATE_ERROR;
-                blink_LED_R(500,10);
+                utils_blink_LED_R(500,10);
             }
         }
 
@@ -225,8 +232,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         tim5cnt[1][1] = TIM5->CNT;
         timegap[1] = tim5cnt[1][1] - tim5cnt[1][0];
     }
-    if (htim->Instance == TIM2){
+    if (htim->Instance == TIM2){  // System_timebase: 1ms
         HAL_IncTick();
+    }
+    if (htim->Instance == TIM5){  // Aux timebase: 1us
+        micros_cnt++;
     }
 }
 

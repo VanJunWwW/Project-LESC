@@ -1,12 +1,39 @@
 #include "utilities.h"
 
 // Other utilities --------------------------------------------------------------*/
+
+/**
+ * @brief Calculate the CRC16 checksum for a given data array.
+ * @param data Pointer to the data array for which the CRC16 checksum is to be calculated.
+ * @param length Length of the data array in bytes.
+ * @return The calculated CRC16 checksum as a uint16_t value.
+ */
+uint16_t utils_crc16(const uint8_t *data, size_t length){
+    uint16_t crc = 0xFFFF;
+    if (data == NULL) {
+        return 0;
+    }
+
+    for (size_t i = 0; i < length; i++) {
+        crc ^= data[i];
+        for (uint8_t j = 0; j < 8; j++) {
+            if (crc & 0x0001) {
+                crc >>= 1;
+                crc ^= 0xA001;
+            } else {
+                crc >>= 1;
+            }
+        }
+    }
+    return crc;
+}
+
 /**
  * @brief Blink the LED on the board.
  * @param swaptime Time in milliseconds for which the LED stays on/off.
  * @param times Number of times to blink the LED.
  */
-void blink_LED_R(int swaptime, int times) {
+void utils_blink_LED_R(int swaptime, int times) {
 	for(int i = 0; i < times; i++) {
 		GPIOB->BSRR = 0x00000002;  //pb1 high
 		HAL_Delay(swaptime);
@@ -14,7 +41,7 @@ void blink_LED_R(int swaptime, int times) {
 		HAL_Delay(swaptime);
 	}
 }
-void blink_LED_B(int swaptime, int times) {
+void utils_blink_LED_B(int swaptime, int times) {
 	for(int i = 0; i < times; i++) {
 		GPIOB->BSRR = 0x00000001;  //pb0 high
 		HAL_Delay(swaptime);

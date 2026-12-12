@@ -1,0 +1,60 @@
+QWidget {
+    background-color: #1F1F1F;
+    color: #EAEAEA;
+    font-size: 10pt;
+}
+
+QLabel {
+    color: #EAEAEA;
+    background: transparent; 
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-weight: 800;
+    font-size: 14pt;
+}
+
+QPushButton {
+    background-color: #3C3F41;
+    color: white;
+    border: 1px solid #555555;
+    border-radius: 6px;
+    padding: 6px;
+}
+
+QPushButton:hover {
+    background-color: #4A4D50;
+}
+fault_title
+QPushButton:pressed {
+    background-color: #2E3133;
+}
+
+QComboBox {
+    background-color: #3C3F41;
+    color: white;
+    border: 1px solid #555555;
+    border-radius: 5px;
+    padding: 4px;
+}
+
+QListWidget {
+    background-color: #252526;
+    color: white;
+    border: none;
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-weight: 400;
+    font-size: 12pt;
+}
+
+QListWidget::item {
+    height: 24px;
+    padding-left: 12px;
+}
+
+QListWidget::item:selected {
+    background-color: #005d9b;
+    border-radius: 6px;
+}
+
+QListWidget::item:hover {
+    background-color: #323233;
+}

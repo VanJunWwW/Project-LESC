@@ -498,7 +498,7 @@ void FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max) {
 /**
  * @brief Starts the PWM outputs for the FOC control
  */
-void foc_pwm_start(void){
+void FOC_PWMStart(void){
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
     HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
@@ -512,7 +512,7 @@ void foc_pwm_start(void){
 /**
  * @brief Stops the PWM outputs for the FOC control
  */
-void foc_pwm_stop(void){
+void FOC_PWMStop(void){
     TIM1->BDTR &= ~TIM_BDTR_MOE;  //Main output disable
 
     HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
@@ -595,7 +595,7 @@ fault_state_e FOC_CallibrateCurrentSensors(mc_state_t *motor_state){
  * @param motor_state Pointer to the motor state structure.
  * @return fault_state_e Returns the fault state after calibration.
  */
-void foc_callibrate_encoder(mc_state_t *motor_state){
+fault_state_e FOC_CallibrateEncoder(mc_state_t *motor_state){
     FOC_PWMStart();
     motor_state->encoder_offset = 0.0f;  // reset encoder offset before calibration
     FOC_SVPWM(0.032f, 0.0f, 0.95f, 4200);
@@ -605,4 +605,6 @@ void foc_callibrate_encoder(mc_state_t *motor_state){
     motor_state->encoder_offset = as5047p_read_direct();
     FOC_SVPWM(0.0f, 0.0f, 0.95f, 4200);  // stop the motor
     FOC_PWMStop();
+	
+    return FAULT_NONE;
 }

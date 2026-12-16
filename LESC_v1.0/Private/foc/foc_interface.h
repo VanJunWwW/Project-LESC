@@ -25,7 +25,6 @@ extern interface_send_t interface_telemetry[2];
 extern USBD_HandleTypeDef hUsbDeviceFS;
 extern volatile uint8_t writr_buffer_index;
 extern volatile uint8_t read_buffer_index;
-extern volatile uint32_t telemetry_update_check_cnt;
 
 void Interface_TelemetryUpdate(void);
 void USB_Process(void);

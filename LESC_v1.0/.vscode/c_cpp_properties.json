@@ -1,0 +1,53 @@
+{
+    "configurations": [
+        {
+            "name": "STM32G431 (Keil Arm Compiler 6)",
+            "compilerPath": "D:/Keil_v5/ARM/ARMCLANG/bin/armclang.exe",
+            "compilerArgs": [
+                "--target=arm-arm-none-eabi",
+                "-mcpu=cortex-m4",
+                "-mthumb",
+                "-mfpu=fpv4-sp-d16",
+                "-mfloat-abi=hard",
+                "-fshort-enums",
+                "-fshort-wchar",
+                "-funsigned-char"
+            ],
+            "intelliSenseMode": "windows-clang-arm",
+            "cStandard": "c11",
+            "includePath": [
+                "${workspaceFolder}/Core/Inc",
+                "${workspaceFolder}/USB_Device/App",
+                "${workspaceFolder}/USB_Device/Target",
+                "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/Middlewares/ST/STM32_USB_Device_Library/Core/Inc",
+                "${workspaceFolder}/Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc",
+                "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                "${workspaceFolder}/Drivers/CMSIS/Include",
+                "${workspaceFolder}/Private/foc",
+                "${workspaceFolder}/Private/peripherals",
+                "${workspaceFolder}/Private/peripherals/drive",
+                "${workspaceFolder}/Private/peripherals/encoder"
+            ],
+            "defines": [
+                "USE_HAL_DRIVER",
+                "STM32G431xx"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/Core",
+                    "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver",
+                    "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                    "${workspaceFolder}/Drivers/CMSIS/Include",
+                    "${workspaceFolder}/Middlewares/ST/STM32_USB_Device_Library/Core",
+                    "${workspaceFolder}/Middlewares/ST/STM32_USB_Device_Library/Class/CDC",
+                    "${workspaceFolder}/Private",
+                    "${workspaceFolder}/USB_Device"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ],
+    "version": 4
+}

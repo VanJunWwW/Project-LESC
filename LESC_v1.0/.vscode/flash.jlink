@@ -1,4 +1,0 @@
-loadfile build/LESC_v1.0.elf
-r
-g
-exit

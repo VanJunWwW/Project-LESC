@@ -3,8 +3,9 @@
 interface_send_t interface_telemetry[2] = {0};
 volatile uint8_t writr_buffer_index = 0;
 volatile uint8_t read_buffer_index = 1;
+static volatile uint32_t telemetry_update_check_cnt;
 
-void interface_telemetry_update(void){
+void Interface_TelemetryUpdate(void){
 	interface_send_t *telemetry = &interface_telemetry[writr_buffer_index];
 
 	telemetry->header[0] = 0xAA;
@@ -85,5 +86,25 @@ void interface_telemetry_update(void){
 	uint8_t temp_index = writr_buffer_index;
 	writr_buffer_index = read_buffer_index;
 	read_buffer_index = temp_index;
+	__DMB(); telemetry_update_check_cnt++;
 }
 
+void USB_Process(void){
+	static __ALIGNED(4) interface_send_t tx_frame;
+	static uint32_t last_send_ms;
+	uint32_t now = HAL_GetTick();
+
+	if (hUsbDeviceFS.dev_state != USBD_STATE_CONFIGURED || (now - last_send_ms) < 2U){
+		return;
+	}
+	USBD_CDC_HandleTypeDef *cdc = hUsbDeviceFS.pClassData;
+	if (hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED && cdc != NULL && cdc->TxState == 0U) {
+		uint32_t telemetry_update_check = telemetry_update_check_cnt;
+		__DMB();  // Data Memory Barrier
+		memcpy(&tx_frame, &interface_telemetry[read_buffer_index], sizeof(tx_frame));
+		__DMB();
+		if (telemetry_update_check == telemetry_update_check_cnt && CDC_Transmit_FS((uint8_t *)&tx_frame, sizeof(tx_frame)) == USBD_OK) {
+			last_send_ms = now;
+		}
+	}
+}

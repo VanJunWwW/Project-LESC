@@ -84,14 +84,16 @@ void FOC_Init(void){
 	HAL_TIM_OC_Start(&htim1, TIM_CHANNEL_4);
     
     // peripheral init
-	gatedriver_init();
-    encoder_init();
+	//gatedriver_init();
+    //encoder_init();
 
     // callibrate
     FOC_CallibrateCurrentSensors(&motor_state);
-    FOC_CallibrateEncoder(&motor_state);
+    //FOC_CallibrateEncoder(&motor_state);
 
     // adc init
+    HAL_ADC_Start_DMA(&hadc1, (uint32_t*)motor_state.adc1_buffer, 4);
+    HAL_ADC_Start_DMA(&hadc2, (uint32_t*)motor_state.adc2_buffer, 2);
     HAL_ADCEx_InjectedStart_IT(&hadc1);            // 20kHz foc calculation interrupt
     /*----------------------------------------------------------/
     /        byte0        byte1        byte2        byte3       /
@@ -100,10 +102,9 @@ void FOC_Init(void){
     /                                                           /
     /adc2    vasns        visns          \           \          /
     /----------------------------------------------------------*/
-    HAL_ADC_Start_DMA(&hadc1, (uint32_t*)motor_state.adc1_buffer, 4);
-    HAL_ADC_Start_DMA(&hadc2, (uint32_t*)motor_state.adc2_buffer, 2);
-
-    FOC_PWMStart();
+    // The injected ADC ISR reads the regular DMA buffers directly.
+    // Mask the DMA IRQs during start, then keep only transfer error notifications.
+    
 }
 
 /**
@@ -127,8 +128,6 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
 
         switch (system_state){
             case SYS_STATE_IDLE:
-                motor_state.iq = 0.0f;
-                motor_state.id = 0.0f;
                 break;
 
             case SYS_STATE_RUN:
@@ -143,39 +142,18 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
             case SYS_STATE_INIT:
                 break;
 
-            case SYS_STATE_ERROR:
-                motor_state.iq = 0.0f;
-                motor_state.id = 0.0f;
+            case SYS_STATE_CALIBRATE:
                 break;
-        }
 
-
-
-
-        if(system_state == SYS_STATE_RUN)
-        {
-            // speed loop (2kHz)
-            speed_calc_cnt ++;
-            if(speed_calc_cnt >= 10){
-            speed_calc_cnt = 0;
-            FOC_SpeedControl(&motor, SPEED_LOOP_Ts);
-            }
-            // current loop (20kHz)
-            FOC_CurrentControl(&motor, FOC_Ts);
-        }
-        else if(system_state == SYS_STATE_INIT){
-            if(utils_beep_series(startup_beeps, BEEP_SERIES_LENTH, &motor_config.iq_target, FOC_Ts) == 0) system_state = SYS_STATE_RUN;
-            else FOC_CurrentControl(&motor, FOC_Ts);
-        }
-        else if(system_state == SYS_STATE_ERROR){
-            //utils_beep_series(beep_series, BEEP_SERIES_LENTH, &motor_config.iq_target, FOC_Ts);
+            case SYS_STATE_ERROR:
+                break;
         }
 
         // update telemetry
         telemetry_update_cnt ++;
         if(telemetry_update_cnt >= 20){  // 1kHz telemetry update
             telemetry_update_cnt = 0;
-            interface_telemetry_update();
+            Interface_TelemetryUpdate();
         }
         // CPU load measurement
         tim5cnt[0][1] = TIM2->CNT;
@@ -191,6 +169,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
     if (htim->Instance == TIM1){  // 20kHz TIM1 update interrupt for PLL angle estimation
         tim5cnt[1][0] = TIM2->CNT;
+        /*
         static float encoder_err_cnt = 0;
 
         // Encoder data processing
@@ -240,16 +219,17 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
             encoder_err_cnt ++;
             if(encoder_err_cnt > 20){  // if the encoder has been invalid for more than 1000 cycles, set fault state
-                foc_pwm_stop();
+                FOC_PWMStop();
                 fault_state = FAULT_ENCODER_DISCONNECTED;
                 system_state = SYS_STATE_ERROR;
-                utils_blink_LED_R(500,10);
             }
         }
+        */
 
         // CPU load measurement
         tim5cnt[1][1] = TIM2->CNT;
         timegap[1] = tim5cnt[1][1] - tim5cnt[1][0];
+        timegap[2] = tim5cnt[1][1] - tim5cnt[0][0];
     }
 }
 
@@ -371,7 +351,7 @@ void FOC_CurrentControl(mc_all_params_t *motor, float dt){
 void FOC_SpeedControl(mc_all_params_t *motor, float dt){
     mc_state_t *motor_state = motor->motor_state;
     mc_config_t *motor_config = motor->motor_config;
-    mc_motor_param_t *motor_param = motor->motor_params;
+    //mc_motor_param_t *motor_param = motor->motor_params;
 
     float speed_Kaw = 3.0f;  // Anti-windup back-calculation gain
     float omega_max_step = motor_config->omega_slope * dt;  // Maximum allowed change in speed target per control cycle
@@ -561,6 +541,8 @@ fault_state_e FOC_CallibrateCurrentSensors(mc_state_t *motor_state){
     uint32_t adc1_ier = ADC1->IER;
     uint32_t adc1_jadstart = ADC1->CR & ADC_CR_JADSTART;
 
+    ADC1->CR |= ADC_CR_ADEN;  // Enable ADC1
+    while (!(ADC1->ISR & ADC_ISR_ADRDY)) {__NOP();}  // Wait for ADC1 to be ready
     ADC1->IER &= ~(ADC_IER_JEOCIE | ADC_IER_JEOSIE);  // Disable injected interrupts
     if(adc1_jadstart){  // Stop injected conversion if running
         ADC1->CR = (ADC1->CR & ~ADC_CR_BITS_PROPERTY_RS) | ADC_CR_JADSTP;
@@ -613,14 +595,14 @@ fault_state_e FOC_CallibrateCurrentSensors(mc_state_t *motor_state){
  * @param motor_state Pointer to the motor state structure.
  * @return fault_state_e Returns the fault state after calibration.
  */
-fault_state_e foc_callibrate_encoder(mc_state_t *motor_state){
-    foc_pwm_start();
+void foc_callibrate_encoder(mc_state_t *motor_state){
+    FOC_PWMStart();
     motor_state->encoder_offset = 0.0f;  // reset encoder offset before calibration
-    foc_svpwm(0.032f, 0.0f, 0.95f, 4200);
+    FOC_SVPWM(0.032f, 0.0f, 0.95f, 4200);
     HAL_Delay(500);  // wait for the motor to align
     motor_state->encoder_offset = as5047p_read_direct();
     HAL_Delay(20);  // wait for the motor to align
     motor_state->encoder_offset = as5047p_read_direct();
-    foc_svpwm(0.0f, 0.0f, 0.95f, 4200);  // stop the motor
-    foc_pwm_stop();
+    FOC_SVPWM(0.0f, 0.0f, 0.95f, 4200);  // stop the motor
+    FOC_PWMStop();
 }

@@ -8,17 +8,9 @@ extern "C" {
 #include "main.h"
 #include "conf_LESC_v101.h"
 
-#define ERROR_NO_FAULT               0x0000   
-#define ERROR_DRV                    (1 <<0)
-#define ERROR_ENCODER                (1 <<1)
-
 #define SENSORMODE_ENCODER           0
 #define SENSORMODE_SENSORLESS        1
 #define SENSORMODE_HFI               2
-
-typedef struct{
-
-}mc_state_flags_t;
 
 typedef enum {
     SYS_STATE_IDLE,
@@ -30,6 +22,15 @@ typedef enum {
     SYS_STATE_TEST
 } system_state_e;
 extern system_state_e system_state;
+
+typedef struct{
+    uint8_t CURRENT_SENSOR_CALIBRATED;
+    uint8_t ENCODER_CALIBRATED;
+    uint8_t RESISTANCE_MEASURED;
+    uint8_t INDUCTANCE_MEASURED;
+    uint8_t FLUX_LINKAGE_MEASURED;
+} state_flags_t;
+extern state_flags_t state_flags;
 
 typedef enum{
     FAULT_NONE,
@@ -61,6 +62,24 @@ typedef enum{
     CC_DECOUPLING_BEMF,
     CC_DECOUPLING_CROSS_BEMF
 } cc_decoupling_mode_e;
+
+typedef enum{
+    CURRENT_SAMPLING_COMBINATION_AB,
+    CURRENT_SAMPLING_COMBINATION_AC,
+    CURRENT_SAMPLING_COMBINATION_BC
+} current_sampling_combination_e;
+
+typedef enum{
+    CURRENT_CALIBRATION_MODE_STATIC,
+    CURRENT_CALIBRATION_MODE_DYNAMIC_SEQUENTIAL,
+    CURRENT_CALIBRATION_MODE_DYNAMIC_SYNCHRONOUS
+} current_calibration_mode_e;
+
+typedef enum{
+    ANGLE_SOURCE_ENCODER,
+    ANGLE_SOURCE_VIRTUAL,
+    ANGLE_SOURCE_OBSERVER
+} angle_source_e;
 
 #ifdef __cplusplus
 }

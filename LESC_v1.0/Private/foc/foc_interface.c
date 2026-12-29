@@ -28,9 +28,9 @@ void Interface_TelemetryUpdate(void){
 	telemetry->tail[3] = 0x7f;
 	#endif
 
-    telemetry->data[0] = ADC1->JDR3;  // raw ADC value for debugging
-	telemetry->data[1] = ADC1->JDR2;  // raw ADC value for debugging
-    telemetry->data[2] = ADC1->JDR1;  // raw ADC value for debugging
+    telemetry->data[0] = ADC1->JDR1;  // raw ADC value for debugging
+	telemetry->data[1] = ADC2->JDR1;  // raw ADC value for debugging
+    telemetry->data[2] = 0;
 	telemetry->data[3] = motor_state.ia;
 	telemetry->data[4] = motor_state.ib;
 	telemetry->data[5] = motor_state.ic;
@@ -50,10 +50,10 @@ void Interface_TelemetryUpdate(void){
 	telemetry->data[18] = timegap[0];
 	telemetry->data[19] = timegap[1];
 
-  	telemetry->data[20] = TIM1->CCR1;
-  	telemetry->data[21] = TIM1->CCR2;
-  	telemetry->data[22] = TIM1->CCR3;
-  	telemetry->data[23] = motor_state.encoder_offset;
+  	telemetry->data[20] = PWM_CCR_A;
+  	telemetry->data[21] = PWM_CCR_B;
+  	telemetry->data[22] = PWM_CCR_C;
+  	telemetry->data[23] = motor_config.encoder_offset;
   	telemetry->data[24] = motor_state.theta_park_sin;
   	telemetry->data[25] = motor_state.theta_park_cos;
   	telemetry->data[26] = motor_state.ialpha;
@@ -61,7 +61,7 @@ void Interface_TelemetryUpdate(void){
   	telemetry->data[28] = motor_state.valpha;
   	telemetry->data[29] = motor_state.vbeta;
 
-	telemetry->data[30] = (float)motor_state.theta_raw;
+	telemetry->data[30] = (float)motor_state.theta_encoder_raw;
   	telemetry->data[31] = 0;
   	telemetry->data[32] = 0;
   	telemetry->data[33] = 0;

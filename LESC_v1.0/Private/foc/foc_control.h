@@ -50,29 +50,34 @@ typedef struct{
     float iabs;
     float iabs_filter;
 
-    //Encoder
-    uint32_t sector_now;
-    uint16_t theta_raw;
+    //angle and speed
+    uint32_t sector_next;
+    uint16_t theta_encoder_raw;  //angle source: encoder
+    float theta_virtual;  //angle source: virtual angle
+    float theta_observer;  //angle source: observer
     float theta_now;
-    float omega_est;
-    float omega_est_filter;
     float theta_park;
     float theta_invpark;
     float theta_park_sin;
     float theta_park_cos;
     float theta_invpark_sin;
     float theta_invpark_cos;
-
-    //compensation
-    float encoder_offset;
-    float current_offset[3];
+    float omega_est;
+    float omega_est_filter;
+    float omega_virtual;
+    
+    //adc compensation
+    float adc1_ia_offset;
+    float adc1_ib_offset;
+    float adc2_ib_offset;
+    float adc2_ic_offset;
 
     //others
     uint16_t adc1_buffer[4];
     uint16_t adc2_buffer[2];
-    uint16_t adc3_buffer[3];
 
 }mc_state_t;
+extern mc_state_t motor_state;
 
 typedef struct{
     // current loop
@@ -97,8 +102,9 @@ typedef struct{
     float foc_position_Kd;
     float position_target;
 
-    float max_duty;      // max space vector magnitude limit
-    float max_duty_mos;  // MOS duty cycle must be below this threshold for accurate current sampling
+    // Current-Frequency(I/F) control
+    float if_current;
+    float if_omega;
 
     // encoder callibration
     float encoder_callibration_current;
@@ -106,7 +112,11 @@ typedef struct{
     uint8_t encoder_inverted;
     uint8_t encoder_ratio;
 
+    float max_duty;      // max space vector magnitude limit
+    float max_duty_mos;  // MOS duty cycle must be below this threshold for accurate current sampling
+
 }mc_config_t;
+extern mc_config_t motor_config;
 
 typedef struct{
     float Ls;
@@ -115,16 +125,13 @@ typedef struct{
     float Psi_f;  // flux linkage
     uint8_t pole_pairs;
 }mc_motor_param_t;
+extern mc_motor_param_t motor_params;
 
 typedef struct{
     mc_state_t *motor_state;
     mc_config_t *motor_config;
     mc_motor_param_t *motor_params;
 }mc_all_params_t;
-
-extern mc_state_t motor_state;
-extern mc_config_t motor_config;
-extern mc_motor_param_t motor_params;
 extern mc_all_params_t motor;
 
 extern volatile uint32_t micros_cnt;

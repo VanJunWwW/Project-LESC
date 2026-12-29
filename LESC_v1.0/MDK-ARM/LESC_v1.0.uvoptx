@@ -170,6 +170,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>DRV8323_REG</ItemText>
         </Ww>
+        <Ww>
+          <count>3</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>current_sampling_combination</ItemText>
+        </Ww>
       </WatchWindow1>
       <Tracepoint>
         <THDelay>0</THDelay>

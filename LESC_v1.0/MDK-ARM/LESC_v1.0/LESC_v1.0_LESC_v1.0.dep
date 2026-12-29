@@ -1,7 +1,7 @@
 Dependencies for Project 'LESC_v1.0', Target 'LESC_v1.0': (DO NOT MODIFY !)
 CompilerVersion: 6180000::V6.18::ARMCLANG
-F (startup_stm32g431xx.s)(0x6B25CFEE)(--target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -masm=auto -c-gdwarf-4-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-Wa,armasm,--pd,"__UVISION_VERSION SETA 537" -Wa,armasm,--pd,"_RTE_ SETA 1" -Wa,armasm,--pd,"STM32G431xx SETA 1" -Wa,armasm,--pd,"_RTE_ SETA 1"-o lesc_v1.0/startup_stm32g431xx.o)
-F (../Core/Src/main.c)(0x6B329992)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/main.o -MD)
+F (startup_stm32g431xx.s)(0x6B33516F)(--target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -masm=auto -c-gdwarf-4-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-Wa,armasm,--pd,"__UVISION_VERSION SETA 537" -Wa,armasm,--pd,"_RTE_ SETA 1" -Wa,armasm,--pd,"STM32G431xx SETA 1" -Wa,armasm,--pd,"_RTE_ SETA 1"-o lesc_v1.0/startup_stm32g431xx.o)
+F (../Core/Src/main.c)(0x6B33516D)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/main.o -MD)
 I (..\Core\Inc\main.h)(0x6B25A3E5)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal.h)(0x6A3E6B4B)
 I (..\Core\Inc\stm32g4xx_hal_conf.h)(0x6B23090C)
@@ -55,10 +55,10 @@ I (D:\Keil_v5\ARM\ARMCLANG\include\stdio.h)(0x625260D6)
 I (D:\Keil_v5\ARM\ARMCLANG\include\stdlib.h)(0x625260D6)
 I (D:\Keil_v5\ARM\ARMCLANG\include\string.h)(0x625260D6)
 I (..\Core\Inc\gpio.h)(0x6B230909)
-I (..\Private\foc\foc_control.h)(0x6B32A168)
+I (..\Private\foc\foc_control.h)(0x6B33E766)
 I (D:\Keil_v5\ARM\ARMCLANG\include\math.h)(0x625260D6)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Private\foc\utilities.h)(0x6B1E83BE)
 I (..\USB_Device\App\usbd_cdc_if.h)(0x6B23090C)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Class\CDC\Inc\usbd_cdc.h)(0x6A3E6B3F)
@@ -68,7 +68,7 @@ I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F
 I (..\Private\foc\foc_math.h)(0x6B23F66F)
 I (..\Private\foc\foc_interface.h)(0x6B23D48F)
 I (..\Private\peripherals\drive\drv8323.h)(0x6B25E234)
-F (../Core/Src/gpio.c)(0x6B25A3E2)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/gpio.o -MD)
+F (../Core/Src/gpio.c)(0x6B33516A)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/gpio.o -MD)
 I (..\Core\Inc\gpio.h)(0x6B230909)
 I (..\Core\Inc\main.h)(0x6B25A3E5)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal.h)(0x6A3E6B4B)
@@ -111,7 +111,7 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_spi.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_spi_ex.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
-F (../Core/Src/adc.c)(0x6B25CFEB)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/adc.o -MD)
+F (../Core/Src/adc.c)(0x6B33516B)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/adc.o -MD)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\main.h)(0x6B25A3E5)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal.h)(0x6A3E6B4B)
@@ -1797,8 +1797,8 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h)(0x6A3E6B3F)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F)
-F (..\Private\foc\foc_control.c)(0x6B32A246)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/foc_control.o -MD)
-I (..\Private\foc\foc_control.h)(0x6B32A168)
+F (..\Private\foc\foc_control.c)(0x6B33E986)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/foc_control.o -MD)
+I (..\Private\foc\foc_control.h)(0x6B33E766)
 I (..\Core\Inc\main.h)(0x6B25A3E5)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal.h)(0x6A3E6B4B)
 I (..\Core\Inc\stm32g4xx_hal_conf.h)(0x6B23090C)
@@ -1843,8 +1843,8 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (D:\Keil_v5\ARM\ARMCLANG\include\math.h)(0x625260D6)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\spi.h)(0x6B23090B)
 I (..\Private\foc\utilities.h)(0x6B1E83BE)
 I (..\USB_Device\App\usbd_cdc_if.h)(0x6B23090C)
@@ -1860,7 +1860,7 @@ I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F
 I (..\Private\foc\foc_math.h)(0x6B23F66F)
 I (..\Private\foc\foc_interface.h)(0x6B23D48F)
 I (..\Private\peripherals\drive\drv8323.h)(0x6B25E234)
-F (..\Private\foc\foc_interface.c)(0x6B23E262)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/foc_interface.o -MD)
+F (..\Private\foc\foc_interface.c)(0x6B33E4C5)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/foc_interface.o -MD)
 I (..\Private\foc\foc_interface.h)(0x6B23D48F)
 I (..\Core\Inc\main.h)(0x6B25A3E5)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal.h)(0x6A3E6B4B)
@@ -1913,12 +1913,12 @@ I (D:\Keil_v5\ARM\ARMCLANG\include\stdlib.h)(0x625260D6)
 I (D:\Keil_v5\ARM\ARMCLANG\include\string.h)(0x625260D6)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h)(0x6A3E6B3F)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F)
-I (..\Private\foc\foc_control.h)(0x6B32A168)
+I (..\Private\foc\foc_control.h)(0x6B33E766)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (D:\Keil_v5\ARM\ARMCLANG\include\math.h)(0x625260D6)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\spi.h)(0x6B23090B)
 I (..\Private\foc\utilities.h)(0x6B1E83BE)
 I (..\Private\foc\foc_math.h)(0x6B23F66F)
@@ -1977,12 +1977,12 @@ I (D:\Keil_v5\ARM\ARMCLANG\include\stdlib.h)(0x625260D6)
 I (D:\Keil_v5\ARM\ARMCLANG\include\string.h)(0x625260D6)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h)(0x6A3E6B3F)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F)
-I (..\Private\foc\foc_control.h)(0x6B32A168)
+I (..\Private\foc\foc_control.h)(0x6B33E766)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (D:\Keil_v5\ARM\ARMCLANG\include\math.h)(0x625260D6)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\spi.h)(0x6B23090B)
 I (..\Private\foc\foc_interface.h)(0x6B23D48F)
 I (..\Private\peripherals\drive\drv8323.h)(0x6B25E234)
@@ -2039,12 +2039,12 @@ I (D:\Keil_v5\ARM\ARMCLANG\include\stdlib.h)(0x625260D6)
 I (D:\Keil_v5\ARM\ARMCLANG\include\string.h)(0x625260D6)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h)(0x6A3E6B3F)
 I (..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h)(0x6A3E6B3F)
-I (..\Private\foc\foc_control.h)(0x6B32A168)
+I (..\Private\foc\foc_control.h)(0x6B33E766)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (D:\Keil_v5\ARM\ARMCLANG\include\math.h)(0x625260D6)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\spi.h)(0x6B23090B)
 I (..\Private\foc\foc_math.h)(0x6B23F66F)
 I (..\Private\foc\foc_interface.h)(0x6B23D48F)
@@ -2179,8 +2179,8 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_spi_ex.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
 I (..\Private\peripherals\sw_spi.h)(0x69D31023)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (..\Core\Inc\spi.h)(0x6B23090B)
@@ -2228,8 +2228,8 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_spi_ex.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
 I (..\Core\Inc\spi.h)(0x6B23090B)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 F (..\Private\peripherals\encoder\as5047p.c)(0x6B23C94F)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../USB_Device/App -I ../USB_Device/Target -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../Private/foc -I ../Private/peripherals -I ../Private/peripherals/drive -I ../Private/peripherals/encoder-I./RTE/_LESC_v1.0-ID:/Keil_v5/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="537" -D_RTE_ -DSTM32G431xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32G431xx-o lesc_v1.0/as5047p.o -MD)
@@ -2276,8 +2276,8 @@ I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_spi_ex.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim.h)(0x6A3E6B4B)
 I (..\Drivers\STM32G4xx_HAL_Driver\Inc\stm32g4xx_hal_tim_ex.h)(0x6A3E6B4B)
 I (..\Private\peripherals\sw_spi.h)(0x69D31023)
-I (..\Private\foc\datatypes.h)(0x6B329C10)
-I (..\Private\foc\conf_LESC_v101.h)(0x6B1E6A85)
+I (..\Private\foc\datatypes.h)(0x6B33E4A9)
+I (..\Private\foc\conf_LESC_v101.h)(0x6B33CD3A)
 I (..\Core\Inc\adc.h)(0x6B23090B)
 I (..\Core\Inc\tim.h)(0x6B23090B)
 I (..\Core\Inc\spi.h)(0x6B23090B)

@@ -69,6 +69,12 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : ADC_ICSNS_Pin */
+  GPIO_InitStruct.Pin = ADC_ICSNS_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(ADC_ICSNS_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pin : DRV_EN_Pin */
   GPIO_InitStruct.Pin = DRV_EN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;

@@ -1,7 +1,12 @@
 #include "foc_control.h"
 
 // Params
-mc_state_t motor_state = {0};
+mc_state_t motor_state = {
+    .adc1_ia_offset = 2048.0f,
+    .adc1_ib_offset = 2048.0f,
+    .adc2_ib_offset = 2048.0f,
+    .adc2_ic_offset = 2048.0f
+};
 
 mc_config_t motor_config = {
     .foc_current_Kp = 0.0f,
@@ -60,7 +65,11 @@ math_pll_t encoder_pll = {
 // state flags
 system_state_e system_state;
 fault_state_e fault_state;
+state_flags_t state_flags;
 cc_decoupling_mode_e foc_cc_decoupling_mode = CC_DECOUPLING_CROSS_BEMF;
+current_sampling_combination_e current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AB;
+current_calibration_mode_e current_calibration_mode = CURRENT_CALIBRATION_MODE_DYNAMIC_SEQUENTIAL;
+angle_source_e angle_source = ANGLE_SOURCE_ENCODER;
 
 // variables
 volatile uint32_t micros_cnt;
@@ -85,13 +94,10 @@ void FOC_Init(void){
     
     // peripheral init
 	Drv8323_Init(&hspi3);
-    //encoder_init();
-
-    // callibrate
-    FOC_CallibrateCurrentSensors(&motor_state);
-    //FOC_CallibrateEncoder(&motor_state);
 
     // adc init
+    MODIFY_REG(ADC1->SMPR1,ADC_SMPR1_SMP2,ADC_SAMPLETIME_12CYCLES_5 << ADC_SMPR1_SMP2_Pos);  // set ADC1 channel 2 (ib) sample time to 12.5 cycles
+    MODIFY_REG(ADC2->SMPR1,ADC_SMPR1_SMP1,ADC_SAMPLETIME_12CYCLES_5 << ADC_SMPR1_SMP1_Pos);  // set ADC2 channel 1 (ic) sample time to 12.5 cycles
     HAL_ADC_Start_DMA(&hadc1, (uint32_t*)motor_state.adc1_buffer, 4);
     HAL_ADC_Start_DMA(&hadc2, (uint32_t*)motor_state.adc2_buffer, 2);
     HAL_ADCEx_InjectedStart_IT(&hadc1);  // 20kHz foc calculation interrupt
@@ -103,11 +109,8 @@ void FOC_Init(void){
     /adc2    vasns        visns          \           \          /
     /----------------------------------------------------------*/
 
-    // start pwm
-    FOC_PWMStart();
-    system_state = SYS_STATE_TEST;
-    //system_state = SYS_STATE_IDLE;
-    //system_state = SYS_STATE_RUN;
+    //system_state = SYS_STATE_TEST;
+    system_state = SYS_STATE_CALIBRATE;
     
 }
 
@@ -122,9 +125,25 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
         static uint32_t speed_calc_cnt = 0;
         static uint32_t telemetry_update_cnt = 0;
 
-        motor_state.ia = ((float)ADC1->JDR3 - motor_state.current_offset[0]) * 0.020325f;
-        motor_state.ib = ((float)ADC1->JDR2 - motor_state.current_offset[1]) * 0.020325f;
-        motor_state.ic = ((float)ADC1->JDR1 - motor_state.current_offset[2]) * 0.020325f;
+        switch(current_sampling_combination){
+            case CURRENT_SAMPLING_COMBINATION_AB:
+                motor_state.ia = ((float)ADC1->JDR1 - motor_state.adc1_ia_offset) * 0.020325f;
+                motor_state.ib = ((float)ADC2->JDR1 - motor_state.adc2_ib_offset) * 0.020325f;
+                motor_state.ic = -motor_state.ia - motor_state.ib;
+                break;
+            case CURRENT_SAMPLING_COMBINATION_AC:
+                motor_state.ia = ((float)ADC1->JDR1 - motor_state.adc1_ia_offset) * 0.020325f;
+                motor_state.ic = ((float)ADC2->JDR1 - motor_state.adc2_ic_offset) * 0.020325f;
+                motor_state.ib = -motor_state.ia - motor_state.ic;
+                break;
+            case CURRENT_SAMPLING_COMBINATION_BC:
+                motor_state.ib = ((float)ADC1->JDR1 - motor_state.adc1_ib_offset) * 0.020325f;
+                motor_state.ic = ((float)ADC2->JDR1 - motor_state.adc2_ic_offset) * 0.020325f;
+                motor_state.ia = -motor_state.ib - motor_state.ic;
+                break;
+            default:
+                break;
+        }
         motor_state.va = (float)motor_state.adc2_buffer[0] * 0.015092f;
         motor_state.vb = (float)motor_state.adc1_buffer[1] * 0.015092f;
         motor_state.vc = (float)motor_state.adc1_buffer[2] * 0.015092f;
@@ -143,20 +162,27 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
                 FOC_CurrentControl(&motor, FOC_Ts);
                 break;
 
-            case SYS_STATE_INIT:
-                FOC_SVPWM(0.0f,0.0f, motor_config.max_duty_mos, 4250);
-                break;
-
             case SYS_STATE_CALIBRATE:
+                if(state_flags.CURRENT_SENSOR_CALIBRATED == 0){
+                    fault_state = FOC_CallibrateCurrentSensors(&motor_state);
+                }
+                if(state_flags.CURRENT_SENSOR_CALIBRATED == 1){
+                    system_state = SYS_STATE_TEST;
+                }
                 break;
-
-            case SYS_STATE_ERROR:
-                break;
-
-            case SYS_STATE_FATALERROR:
-                break;
-
             case SYS_STATE_TEST:
+                FOC_PWMStart();
+                FOC_SVPWM(0.0f, 0.0f, motor_config.max_duty_mos, 4250);
+                break;
+            case SYS_STATE_INIT:
+                break;
+            case SYS_STATE_ERROR:
+                FOC_PWMStop();
+                break;
+            case SYS_STATE_FATALERROR:
+                FOC_PWMStop();
+                break;
+            default:
                 break;
         }
 
@@ -180,42 +206,70 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
     if (htim->Instance == TIM1){  // 20kHz TIM1 update interrupt for PLL angle estimation
         tim5cnt[1][0] = TIM2->CNT;
-
         uint16_t enc_tx_data = 0x0000;
         GPIOC->BSRR = (uint32_t)GPIO_PIN_4 << 16;  // Set CS low
-        HAL_SPI_TransmitReceive(&hspi1, (uint8_t*)&enc_tx_data, (uint8_t*)&motor_state.theta_raw, 1, 1);  // read encoder data
+        HAL_SPI_TransmitReceive(&hspi1, (uint8_t*)&enc_tx_data, (uint8_t*)&motor_state.theta_encoder_raw, 1, 1);  // read encoder data
         GPIOC->BSRR = GPIO_PIN_4;  // Set CS high
-        motor_state.theta_now = (motor_state.theta_raw - motor_state.encoder_offset) * 9.58738e-5f * motor_params.pole_pairs;
-        while(motor_state.theta_now >= 2 * PI) motor_state.theta_now -= 2 * PI;
-        while(motor_state.theta_now < 0) motor_state.theta_now += 2 * PI;
 
-        //PD: Sinusoidal PD
-        float theta_err = motor_state.theta_now - motor_state.theta_park;
-        while(theta_err >= PI) theta_err -= 2.0f * PI;
-        while(theta_err < -PI) theta_err += 2.0f * PI;
-            
-        //LF: Positional PI, u(k) = Kp*e(k) + Ki*sum(e)*ts
-        static float theta_err_integral = 0.0f;
-        theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;
-        if(theta_err_integral > 5000) theta_err_integral = 5000;
-        if(theta_err_integral < -5000) theta_err_integral = -5000;
-        motor_state.omega_est = encoder_pll.Kp * theta_err + theta_err_integral;
-        UTILS_LPF_FAST(motor_state.omega_est_filter, motor_state.omega_est, encoder_pll.lpf_k);
+        switch(angle_source){
+            case ANGLE_SOURCE_ENCODER:
+                motor_state.theta_now = (motor_state.theta_encoder_raw - motor_config.encoder_offset) * 9.58738e-5f * motor_params.pole_pairs;
+                while(motor_state.theta_now >= 2 * PI) motor_state.theta_now -= 2 * PI;
+                while(motor_state.theta_now < 0) motor_state.theta_now += 2 * PI;
 
-        //VCO: 
-        motor_state.theta_park = motor_state.theta_now + motor_state.omega_est_filter * FOC_Ts;
-        while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
-        while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
-        motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_est_filter * FOC_Ts;
-        while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
-        while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
+                // PLL: Phase-Locked Loop for angle estimation
+                float theta_err = motor_state.theta_now - motor_state.theta_park;  //PD: Sinusoidal PD
+                while(theta_err >= PI) theta_err -= 2.0f * PI;
+                while(theta_err < -PI) theta_err += 2.0f * PI;
             
-            
-        //pre-calculate sin and cos for next period's Park transform
-        motor_state.theta_park_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
-        motor_state.theta_park_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
-        motor_state.theta_invpark_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
-        motor_state.theta_invpark_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+                static float theta_err_integral = 0.0f;  //LF: Positional PI, u(k) = Kp*e(k) + Ki*sum(e)*ts
+                theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;
+                if(theta_err_integral > 5000) theta_err_integral = 5000;
+                if(theta_err_integral < -5000) theta_err_integral = -5000;
+                motor_state.omega_est = encoder_pll.Kp * theta_err + theta_err_integral;
+                UTILS_LPF_FAST(motor_state.omega_est_filter, motor_state.omega_est, encoder_pll.lpf_k);
+
+                motor_state.theta_park = motor_state.theta_now + motor_state.omega_est_filter * FOC_Ts;  //VCO
+                while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
+                while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
+                motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_est_filter * FOC_Ts;
+                while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
+                while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
+        
+                //pre-calculate sin and cos for next period's Park transform
+                motor_state.theta_park_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+                motor_state.theta_park_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+                motor_state.theta_invpark_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+                motor_state.theta_invpark_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+                break;
+
+            case ANGLE_SOURCE_VIRTUAL:
+                motor_state.theta_now += motor_state.omega_virtual * FOC_Ts;
+                while(motor_state.theta_now >= 2 * PI) motor_state.theta_now -= 2 * PI;
+                while(motor_state.theta_now < 0) motor_state.theta_now += 2 * PI;
+                motor_state.theta_park = motor_state.theta_now + motor_state.omega_virtual * FOC_Ts;
+                while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
+                while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
+                motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_virtual * FOC_Ts;
+                while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
+                while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
+
+                //pre-calculate sin and cos for next period's Park transform
+                motor_state.theta_park_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+                motor_state.theta_park_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+                motor_state.theta_invpark_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+                motor_state.theta_invpark_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+                break;
+
+            case ANGLE_SOURCE_OBSERVER:
+                //太难了还不会喵
+                break;
+
+            default:
+                break;
+        }
+
+        
 
         // CPU load measurement
         tim5cnt[1][1] = TIM2->CNT;
@@ -235,15 +289,15 @@ void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
 
     static float vd_integral, vq_integral;
 
-    /* Clarke transform (full clarke)----------------------------*/
+    // Clarke transform (full clarke)
     motor_state->ialpha = ONE_BY_THREE * (2.0f * motor_state->ia - motor_state->ib - motor_state->ic);
     motor_state->ibeta = ONE_BY_SQRT3 * (motor_state->ib - motor_state->ic);
 
-    /* Park transform--------------------------------------------*/
+    // Park transform
     motor_state->id = motor_state->ialpha * motor_state->theta_park_cos + motor_state->ibeta * motor_state->theta_park_sin;
     motor_state->iq = - motor_state->ialpha * motor_state->theta_park_sin + motor_state->ibeta * motor_state->theta_park_cos;
 
-    /*PI controller----------------------------------------------*/
+    // PI controller
     float id_err = motor_config->id_target - motor_state->id;
     float iq_err = motor_config->iq_target - motor_state->iq;
 
@@ -253,7 +307,7 @@ void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
     motor_state->vd = motor_config->foc_current_Kp * id_err + vd_integral;
     motor_state->vq = motor_config->foc_current_Kp * iq_err + vq_integral;
 
-    //Feedforward decoupling
+    // Feedforward decoupling
     float vd_dec = 0;
     float vq_dec = 0;
     float bemf_dec = 0;
@@ -263,8 +317,8 @@ void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
 
     switch(foc_cc_decoupling_mode){
         case CC_DECOUPLING_CROSS:
-            vd_dec = motor_state->iq_filter * motor_state->omega_est * motor_param->Ls;
-            vq_dec = -motor_state->id_filter * motor_state->omega_est * motor_param->Ls;
+            vd_dec = -motor_state->iq_filter * motor_state->omega_est * motor_param->Ls;
+            vq_dec = motor_state->id_filter * motor_state->omega_est * motor_param->Ls;
             break;
 
         case CC_DECOUPLING_BEMF:
@@ -272,8 +326,8 @@ void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
             break;
 
         case CC_DECOUPLING_CROSS_BEMF:
-            vd_dec = motor_state->iq_filter * motor_state->omega_est * motor_param->Ls;
-            vq_dec = -motor_state->id_filter * motor_state->omega_est * motor_param->Ls;
+            vd_dec = -motor_state->iq_filter * motor_state->omega_est * motor_param->Ls;
+            vq_dec = motor_state->id_filter * motor_state->omega_est * motor_param->Ls;
             bemf_dec = motor_state->omega_est * motor_param->Psi_f;
             break;
         case CC_DECOUPLING_NONE:
@@ -308,27 +362,55 @@ void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
         motor_state->vq *= scale;
     }
     
-    //normalize vd and vq
+    // normalize vd and vq
     const float norm_factor = 1.5f / motor_state->vbus;
 	motor_state->vd_mod = norm_factor * motor_state->vd;
     motor_state->vq_mod = norm_factor * motor_state->vq;
-    //utils_invalid_to_zero(&motor_state->vd_mod);
+    // utils_invalid_to_zero(&motor_state->vd_mod);
     UTILS_LPF_FAST(motor_state->vq_mod_filter, motor_state->vq_mod, 0.2f);
 
-    //Current calculation
+    // Current calculation
     motor_state->ibus = motor_state->valpha_mod_measured * motor_state->ialpha + motor_state->vbeta_mod_measured * motor_state->ibeta;
     motor_state->iabs = sqrtf(SQ(motor_state->ialpha) + SQ(motor_state->ibeta));
     motor_state->iabs_filter = sqrtf(SQ(motor_state->id_filter) + SQ(motor_state->iq_filter));
 
-    /*Inverse Park transform-------------------------------------*/
+    // Inverse Park transform
     motor_state->valpha_mod = motor_state->vd_mod * motor_state->theta_invpark_cos - motor_state->vq_mod * motor_state->theta_invpark_sin;
     motor_state->vbeta_mod = motor_state->vd_mod * motor_state->theta_invpark_sin + motor_state->vq_mod * motor_state->theta_invpark_cos;
 
-    /*SVPWM------------------------------------------------------*/
-    motor_state->sector_now = FOC_SVPWM(motor_state->valpha_mod, motor_state->vbeta_mod, motor_config->max_duty_mos, 4250);
+    // SVPWM
+    motor_state->sector_next = FOC_SVPWM(motor_state->valpha_mod, motor_state->vbeta_mod, motor_config->max_duty_mos, 4250);
 
-    /*Deadtime compensation------------------------------------------------------*/
-
+    //Dynamic current sampling 
+    switch(motor_state->sector_next){
+        case 1:
+        case 6:
+            if(current_sampling_combination != CURRENT_SAMPLING_COMBINATION_BC){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 2 to sample ib
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 1U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 1 to sample ic
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_BC;
+            }
+            break;
+        case 2:
+        case 3:
+            if(current_sampling_combination != CURRENT_SAMPLING_COMBINATION_AC){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 3U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 3 to sample ia
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 1U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 1 to sample ic
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AC;
+            }
+            break;
+        case 4:
+        case 5:
+            if(current_sampling_combination != CURRENT_SAMPLING_COMBINATION_AB){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 3U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 3 to sample ia
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 2 to sample ib
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AB;
+            }
+            break;
+        default:
+            break;
+    }
+    // Deadtime compensation
 
 }
 
@@ -371,6 +453,16 @@ void FOC_SpeedControl(mc_all_params_t *motor, float Ts){
 void FOC_PositionControl(mc_all_params_t *motor, float Ts){
 
 }
+
+/**
+ * @brief Current-Frequency (I/F) control function
+ * @param motor Pointer to the motor parameters
+ * @param Ts Time step
+ */
+void FOC_IFControl(mc_all_params_t *motor, float Ts){
+
+}
+
 
 /**
  * @brief Calculates the space vector PWM signals
@@ -488,9 +580,9 @@ uint16_t FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max) {
     tC = (int16_t)math_clamp_number(tC, 0, t_max);
 
     // Output results
-    TIM1->CCR1 = tA;
-    TIM1->CCR2 = tB;
-    TIM1->CCR3 = tC;
+    PWM_CCR_A = tA;
+    PWM_CCR_B = tB;
+    PWM_CCR_C = tC;
 
     return sector;
 }
@@ -505,7 +597,6 @@ void FOC_PWMStart(void){
     HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
     HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
-
     TIM1->BDTR |= TIM_BDTR_MOE;  //Main output enable
 }
 
@@ -521,6 +612,9 @@ void FOC_PWMStop(void){
     HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_2);
     HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
     HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
+    TIM1->CCR1 = 0;
+    TIM1->CCR2 = 0;
+    TIM1->CCR3 = 0;
 }
 
 /**
@@ -529,65 +623,141 @@ void FOC_PWMStop(void){
  * @return fault_state_e Returns the fault state after calibration
 */
 fault_state_e FOC_CallibrateCurrentSensors(mc_state_t *motor_state){
-    system_state_e system_state_buf = system_state;  // backup system state
-    system_state = SYS_STATE_CALIBRATE;
-    fault_state_e result = FAULT_NONE;
+    static uint16_t calibration_count = 0;
+    static uint32_t adc_offset_sum[4] = {0};
+    const uint32_t phase_a = TIM_CCER_CC3E | TIM_CCER_CC3NE;
+    const uint32_t phase_b = TIM_CCER_CC2E | TIM_CCER_CC2NE;
+    const uint32_t phase_c = TIM_CCER_CC1E | TIM_CCER_CC1NE;
+    const uint32_t phase_all = phase_a | phase_b | phase_c;
 
-    uint32_t sum[3] = {0};
-    float offset[3];
+    calibration_count ++;
+    switch(current_calibration_mode){
+        case CURRENT_CALIBRATION_MODE_STATIC:
+            if(calibration_count == 1){
+                FOC_PWMStop();
+                memset(adc_offset_sum, 0, sizeof(adc_offset_sum));  // reset adc offset sum
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 3U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 3 to sample ia
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 2 to sample ib
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AB;
+            }else if(calibration_count >= 500 && calibration_count <= 1499){
+                adc_offset_sum[0] += ADC1->JDR1;  // adc1_ia
+                adc_offset_sum[2] += ADC2->JDR1;  // adc2_ib
+            }else if(calibration_count == 1500){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 2 to sample ib
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 1U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 1 to sample ic
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_BC;
+            }else if(calibration_count >= 2000 && calibration_count <= 2999){
+                adc_offset_sum[1] += ADC1->JDR1;  // adc1_ib
+                adc_offset_sum[3] += ADC2->JDR1;  // adc2_ic
+            }else if(calibration_count == 3000){
+                motor_state->adc1_ia_offset = (float)adc_offset_sum[0] / 1000.0f;
+                motor_state->adc1_ib_offset = (float)adc_offset_sum[1] / 1000.0f;
+                motor_state->adc2_ib_offset = (float)adc_offset_sum[2] / 1000.0f;
+                motor_state->adc2_ic_offset = (float)adc_offset_sum[3] / 1000.0f;
+                state_flags.CURRENT_SENSOR_CALIBRATED = 1;
+                calibration_count = 0;
+            }
+            break;
 
-    // Backup ADC registers to restore later
-    uint32_t adc1_jsqr = ADC1->JSQR;
-    uint32_t adc1_ier = ADC1->IER;
-    uint32_t adc1_jadstart = ADC1->CR & ADC_CR_JADSTART;
+        case CURRENT_CALIBRATION_MODE_DYNAMIC_SEQUENTIAL:
+            if(calibration_count == 1){
+                FOC_PWMStop();
+                TIM1->CCR1 = TIM1->ARR/2;
+                TIM1->CCR2 = TIM1->ARR/2;
+                TIM1->CCR3 = TIM1->ARR/2;
+                MODIFY_REG(TIM1->CCER, phase_all, phase_a);
+                SET_BIT(TIM1->BDTR, TIM_BDTR_MOE);
+                memset(adc_offset_sum, 0, sizeof(adc_offset_sum));  // reset adc offset sum
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 3U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 3 to sample ia
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 2 to sample ib
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AB;
+            }else if(calibration_count >= 500 && calibration_count <= 1499){
+                adc_offset_sum[0] += ADC1->JDR1;  // adc1_ia
+            }else if(calibration_count == 1500){
+                CLEAR_BIT(TIM1->BDTR, TIM_BDTR_MOE);
+                CLEAR_BIT(TIM1->CCER, phase_all);
+                MODIFY_REG(TIM1->CCER, phase_all, phase_b);
+                SET_BIT(TIM1->BDTR, TIM_BDTR_MOE);
+            }else if(calibration_count >= 2000 && calibration_count <= 2999){
+                adc_offset_sum[2] += ADC2->JDR1;  // adc2_ib
+            }else if(calibration_count == 3000){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 2 to sample ib
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 1U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 1 to sample ic
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_BC;
+            }else if(calibration_count >= 3500 && calibration_count <= 4499){
+                adc_offset_sum[1] += ADC1->JDR1;  // adc1_ib
+            }else if(calibration_count ==4500){
+                CLEAR_BIT(TIM1->BDTR, TIM_BDTR_MOE);
+                CLEAR_BIT(TIM1->CCER, phase_all);
+                MODIFY_REG(TIM1->CCER, phase_all, phase_c);
+                SET_BIT(TIM1->BDTR, TIM_BDTR_MOE);
+            }else if(calibration_count >= 5000 && calibration_count <= 5999){
+                adc_offset_sum[3] += ADC2->JDR1;  // adc2_ic
+            }else if(calibration_count == 6000){
+                FOC_PWMStop();
+                motor_state->adc1_ia_offset = (float)adc_offset_sum[0] / 1000.0f;
+                motor_state->adc1_ib_offset = (float)adc_offset_sum[1] / 1000.0f;
+                motor_state->adc2_ib_offset = (float)adc_offset_sum[2] / 1000.0f;
+                motor_state->adc2_ic_offset = (float)adc_offset_sum[3] / 1000.0f;
+                state_flags.CURRENT_SENSOR_CALIBRATED = 1;
+                calibration_count = 0;
+            }
+            break;
 
-    ADC1->CR |= ADC_CR_ADEN;  // Enable ADC1
-    while (!(ADC1->ISR & ADC_ISR_ADRDY)) {__NOP();}  // Wait for ADC1 to be ready
-    ADC1->IER &= ~(ADC_IER_JEOCIE | ADC_IER_JEOSIE);  // Disable injected interrupts
-    if(adc1_jadstart){  // Stop injected conversion if running
-        ADC1->CR = (ADC1->CR & ~ADC_CR_BITS_PROPERTY_RS) | ADC_CR_JADSTP;
-        while (ADC1->CR & (ADC_CR_JADSTP | ADC_CR_JADSTART)) {__NOP();}
-    }
-    ADC1->JSQR &= ~ADC_JSQR_JEXTEN;  // Switch to software trigger
+        case CURRENT_CALIBRATION_MODE_DYNAMIC_SYNCHRONOUS:
+            if(calibration_count == 1){
+                FOC_PWMStart();
+                TIM1->CCR1 = TIM1->ARR/2;
+                TIM1->CCR2 = TIM1->ARR/2;
+                TIM1->CCR3 = TIM1->ARR/2;
+                memset(adc_offset_sum, 0, sizeof(adc_offset_sum));  // reset adc offset sum
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 3U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 3 to sample ia
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 2 to sample ib
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_AB;
+            }
+            else if(calibration_count >= 500 && calibration_count <= 1499){
+                adc_offset_sum[0] += ADC1->JDR1;  // adc1_ia
+                adc_offset_sum[2] += ADC2->JDR1;  // adc2_ib
+            }else if(calibration_count == 1500){
+                MODIFY_REG(ADC1->JSQR, ADC_JSQR_JSQ1, 2U << ADC_JSQR_JSQ1_Pos);  // set ADC1 injected channel 2 to sample ib
+                MODIFY_REG(ADC2->JSQR, ADC_JSQR_JSQ1, 1U << ADC_JSQR_JSQ1_Pos);  // set ADC2 injected channel 1 to sample ic
+                current_sampling_combination = CURRENT_SAMPLING_COMBINATION_BC;
+            }else if(calibration_count >= 2000 && calibration_count <= 2999){
+                adc_offset_sum[1] += ADC1->JDR1;  // adc1_ib
+                adc_offset_sum[3] += ADC2->JDR1;  // adc2_ic
+            }else if(calibration_count == 3000){
+                FOC_PWMStop();
+                motor_state->adc1_ia_offset = (float)adc_offset_sum[0] / 1000.0f;
+                motor_state->adc1_ib_offset = (float)adc_offset_sum[1] / 1000.0f;
+                motor_state->adc2_ib_offset = (float)adc_offset_sum[2] / 1000.0f;
+                motor_state->adc2_ic_offset = (float)adc_offset_sum[3] / 1000.0f;
+                state_flags.CURRENT_SENSOR_CALIBRATED = 1;
+                calibration_count = 0;
+            }
+            break;
 
-    for(uint16_t i = 0; i < 1000; i++){
-        ADC1->ISR = ADC_ISR_JEOC | ADC_ISR_JEOS;  // Clear flags
-        ADC1->CR = (ADC1->CR & ~ADC_CR_BITS_PROPERTY_RS) | ADC_CR_JADSTART;  // Start injected conversion by software
-        while (!(ADC1->ISR & ADC_ISR_JEOS)) {__NOP();} 
-        sum[0] += ADC1->JDR3;  //IA
-        sum[1] += ADC1->JDR2;  //IB
-        sum[2] += ADC1->JDR1;  //IC
+        default:
+            break;
     }
-
-    offset[0] = (float)sum[0] / 1000.0f;
-    offset[1] = (float)sum[1] / 1000.0f;
-    offset[2] = (float)sum[2] / 1000.0f;
-
-    if (offset[0] < 1800.0f || offset[0] > 2400.0f) {
-        result = FAULT_CURR_UNBALANCE_A;
+    if(state_flags.CURRENT_SENSOR_CALIBRATED == 1){
+        if(motor_state->adc1_ia_offset < 1800 || motor_state->adc1_ia_offset > 2200){
+            system_state = SYS_STATE_ERROR;
+            state_flags.CURRENT_SENSOR_CALIBRATED = 0;
+            return FAULT_CURR_UNBALANCE_A;
+        }else if(motor_state->adc1_ib_offset < 1800 || motor_state->adc1_ib_offset > 2200 || motor_state->adc2_ib_offset < 1800 || motor_state->adc2_ib_offset > 2200){
+            system_state = SYS_STATE_ERROR;
+            state_flags.CURRENT_SENSOR_CALIBRATED = 0;
+            return FAULT_CURR_UNBALANCE_B;
+        }else if(motor_state->adc2_ic_offset < 1800 || motor_state->adc2_ic_offset > 2200){
+            system_state = SYS_STATE_ERROR;
+            state_flags.CURRENT_SENSOR_CALIBRATED = 0;
+            return FAULT_CURR_UNBALANCE_C;
+        }else{
+            return FAULT_NONE;
+        }
+    }else{
+        return FAULT_NONE;
     }
-    else if (offset[1] < 1800.0f || offset[1] > 2400.0f) {
-        result = FAULT_CURR_UNBALANCE_B;
-    }
-    else if (offset[2] < 1800.0f || offset[2] > 2400.0f) {
-        result = FAULT_CURR_UNBALANCE_C;
-    }
-    else {
-        motor_state->current_offset[0] = offset[0];
-        motor_state->current_offset[1] = offset[1];
-        motor_state->current_offset[2] = offset[2];
-        result = FAULT_NONE;
-    }
-
-    // Restore ADC registers and system state
-    ADC1->ISR = ADC_ISR_JEOS | ADC_ISR_JEOC; // Clear injected conversion flags
-    ADC1->JSQR = adc1_jsqr;
-    ADC1->IER = adc1_ier;
-    if (adc1_jadstart) {  // Restart injected conversions if previously running
-        ADC1->CR = (ADC1->CR & ~ADC_CR_BITS_PROPERTY_RS) | ADC_CR_JADSTART;
-    }
-    system_state = system_state_buf; 
-    return result;
 }
 
 /**

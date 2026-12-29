@@ -25,8 +25,11 @@ typedef enum {
     SYS_STATE_RUN,
     SYS_STATE_INIT,
     SYS_STATE_CALIBRATE,
-    SYS_STATE_ERROR
+    SYS_STATE_FATALERROR,
+    SYS_STATE_ERROR,
+    SYS_STATE_TEST
 } system_state_e;
+extern system_state_e system_state;
 
 typedef enum{
     FAULT_NONE,
@@ -50,6 +53,7 @@ typedef enum{
     FAULT_OVERTEMPERATURE
 
 } fault_state_e;
+extern fault_state_e fault_state;
 
 typedef enum{
     CC_DECOUPLING_NONE,

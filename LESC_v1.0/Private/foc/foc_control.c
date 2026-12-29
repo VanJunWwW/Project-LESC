@@ -28,7 +28,7 @@ mc_motor_param_t motor_params = {
     .Lq_Ld = 1e-6f,           // Lq-Ld = 1.0uH;
     .Rs = 1.133e-2f,          // Rs = 11.33mOhm
     .Psi_f = 9.03e-4f,        // Psi_f = 0.903mWb
-
+    .pole_pairs = 14
 }; //Tmotor AT5220 
 
 mc_all_params_t motor ={
@@ -79,12 +79,12 @@ void FOC_Init(void){
 	motor_config.foc_current_Ki = motor_params.Rs * current_bw;
 
     // timer init
-    HAL_TIM_Base_Start_IT(&htim2);                 // 1MHz Global Timebase
-    HAL_TIM_Base_Start_IT(&htim1);                 // 20kHz TIM1 update interrupt for angle estimation
+    HAL_TIM_Base_Start_IT(&htim2);  // 1MHz Global Timebase
+    HAL_TIM_Base_Start_IT(&htim1);  // 20kHz TIM1 update interrupt for angle estimation
 	HAL_TIM_OC_Start(&htim1, TIM_CHANNEL_4);
     
     // peripheral init
-	//gatedriver_init();
+	Drv8323_Init(&hspi3);
     //encoder_init();
 
     // callibrate
@@ -94,7 +94,7 @@ void FOC_Init(void){
     // adc init
     HAL_ADC_Start_DMA(&hadc1, (uint32_t*)motor_state.adc1_buffer, 4);
     HAL_ADC_Start_DMA(&hadc2, (uint32_t*)motor_state.adc2_buffer, 2);
-    HAL_ADCEx_InjectedStart_IT(&hadc1);            // 20kHz foc calculation interrupt
+    HAL_ADCEx_InjectedStart_IT(&hadc1);  // 20kHz foc calculation interrupt
     /*----------------------------------------------------------/
     /        byte0        byte1        byte2        byte3       /
     /                                                           /
@@ -102,8 +102,12 @@ void FOC_Init(void){
     /                                                           /
     /adc2    vasns        visns          \           \          /
     /----------------------------------------------------------*/
-    // The injected ADC ISR reads the regular DMA buffers directly.
-    // Mask the DMA IRQs during start, then keep only transfer error notifications.
+
+    // start pwm
+    FOC_PWMStart();
+    system_state = SYS_STATE_TEST;
+    //system_state = SYS_STATE_IDLE;
+    //system_state = SYS_STATE_RUN;
     
 }
 
@@ -118,9 +122,9 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
         static uint32_t speed_calc_cnt = 0;
         static uint32_t telemetry_update_cnt = 0;
 
-        motor_state.ia = ((float)ADC1->JDR3 - motor_state.current_offset[0]) * 0.081387f;
-        motor_state.ib = ((float)ADC1->JDR2 - motor_state.current_offset[1]) * 0.081387f;
-        motor_state.ic = ((float)ADC1->JDR1 - motor_state.current_offset[2]) * 0.081387f;
+        motor_state.ia = ((float)ADC1->JDR3 - motor_state.current_offset[0]) * 0.020325f;
+        motor_state.ib = ((float)ADC1->JDR2 - motor_state.current_offset[1]) * 0.020325f;
+        motor_state.ic = ((float)ADC1->JDR1 - motor_state.current_offset[2]) * 0.020325f;
         motor_state.va = (float)motor_state.adc2_buffer[0] * 0.015092f;
         motor_state.vb = (float)motor_state.adc1_buffer[1] * 0.015092f;
         motor_state.vc = (float)motor_state.adc1_buffer[2] * 0.015092f;
@@ -140,12 +144,19 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
                 break;
 
             case SYS_STATE_INIT:
+                FOC_SVPWM(0.0f,0.0f, motor_config.max_duty_mos, 4250);
                 break;
 
             case SYS_STATE_CALIBRATE:
                 break;
 
             case SYS_STATE_ERROR:
+                break;
+
+            case SYS_STATE_FATALERROR:
+                break;
+
+            case SYS_STATE_TEST:
                 break;
         }
 
@@ -169,76 +180,55 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc){
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
     if (htim->Instance == TIM1){  // 20kHz TIM1 update interrupt for PLL angle estimation
         tim5cnt[1][0] = TIM2->CNT;
-        /*
-        static float encoder_err_cnt = 0;
 
-        // Encoder data processing
-        motor_state.theta_raw = (float)as5047p_read_direct();
-        if(motor_state.theta_raw != 0xFFFF){  // if the value is valid, convert it to electrical angle
-            //Convert raw reading to electrical angle
-            motor_state.theta_now = (motor_state.theta_raw - motor_state.encoder_offset) * 3.83495e-4f * POLE_PAIRS;  
-            while(motor_state.theta_now >= 2 * PI) motor_state.theta_now -= 2 * PI;
-            while(motor_state.theta_now < 0) motor_state.theta_now += 2 * PI;
+        uint16_t enc_tx_data = 0x0000;
+        GPIOC->BSRR = (uint32_t)GPIO_PIN_4 << 16;  // Set CS low
+        HAL_SPI_TransmitReceive(&hspi1, (uint8_t*)&enc_tx_data, (uint8_t*)&motor_state.theta_raw, 1, 1);  // read encoder data
+        GPIOC->BSRR = GPIO_PIN_4;  // Set CS high
+        motor_state.theta_now = (motor_state.theta_raw - motor_state.encoder_offset) * 9.58738e-5f * motor_params.pole_pairs;
+        while(motor_state.theta_now >= 2 * PI) motor_state.theta_now -= 2 * PI;
+        while(motor_state.theta_now < 0) motor_state.theta_now += 2 * PI;
 
-            //PD: Sinusoidal PD
-            float theta_err = motor_state.theta_now - motor_state.theta_park;
-            while(theta_err >= PI) theta_err -= 2.0f * PI;
-            while(theta_err < -PI) theta_err += 2.0f * PI;
+        //PD: Sinusoidal PD
+        float theta_err = motor_state.theta_now - motor_state.theta_park;
+        while(theta_err >= PI) theta_err -= 2.0f * PI;
+        while(theta_err < -PI) theta_err += 2.0f * PI;
             
-            //LF: Positional PI, u(k) = Kp*e(k) + Ki*sum(e)*ts
-            static float theta_err_integral = 0.0f;
-            theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;
-            if(theta_err_integral > 5000) theta_err_integral = 5000;
-            if(theta_err_integral < -5000) theta_err_integral = -5000;
-            motor_state.omega_est = encoder_pll.Kp * theta_err + theta_err_integral;
-            UTILS_LPF_FAST(motor_state.omega_est_filter, motor_state.omega_est, encoder_pll.lpf_k);
+        //LF: Positional PI, u(k) = Kp*e(k) + Ki*sum(e)*ts
+        static float theta_err_integral = 0.0f;
+        theta_err_integral += encoder_pll.Ki * theta_err * FOC_Ts;
+        if(theta_err_integral > 5000) theta_err_integral = 5000;
+        if(theta_err_integral < -5000) theta_err_integral = -5000;
+        motor_state.omega_est = encoder_pll.Kp * theta_err + theta_err_integral;
+        UTILS_LPF_FAST(motor_state.omega_est_filter, motor_state.omega_est, encoder_pll.lpf_k);
 
-            //VCO: 
-            motor_state.theta_park = motor_state.theta_now + motor_state.omega_est_filter * FOC_Ts;
-            while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
-            while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
-            motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_est_filter * FOC_Ts;
-            while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
-            while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
+        //VCO: 
+        motor_state.theta_park = motor_state.theta_now + motor_state.omega_est_filter * FOC_Ts;
+        while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
+        while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
+        motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_est_filter * FOC_Ts;
+        while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
+        while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
             
             
-            //pre-calculate sin and cos for next period's Park transform
-            motor_state.theta_park_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_park * RAD_TO_14BIT));
-            motor_state.theta_park_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_park * RAD_TO_14BIT));
-            motor_state.theta_invpark_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_14BIT));
-            motor_state.theta_invpark_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_14BIT));
-
-            encoder_err_cnt = 0;  // reset error counter
-        }else{  // if the value is invalid, use estimated angle
-            motor_state.theta_park = motor_state.theta_now + motor_state.omega_est_filter * FOC_Ts;
-            while(motor_state.theta_park >= 2.0f * PI) motor_state.theta_park -= 2.0f * PI;
-            while(motor_state.theta_park < 0) motor_state.theta_park += 2.0f * PI;
-            motor_state.theta_invpark = motor_state. theta_park + 0.5f * motor_state.omega_est_filter * FOC_Ts;
-            while(motor_state.theta_invpark >= 2.0f * PI) motor_state.theta_invpark -= 2.0f * PI;
-            while(motor_state.theta_invpark < 0) motor_state.theta_invpark += 2.0f * PI;
-
-            encoder_err_cnt ++;
-            if(encoder_err_cnt > 20){  // if the encoder has been invalid for more than 1000 cycles, set fault state
-                FOC_PWMStop();
-                fault_state = FAULT_ENCODER_DISCONNECTED;
-                system_state = SYS_STATE_ERROR;
-            }
-        }
-        */
+        //pre-calculate sin and cos for next period's Park transform
+        motor_state.theta_park_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+        motor_state.theta_park_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_park * RAD_TO_10BIT));
+        motor_state.theta_invpark_sin = math_fast_sin_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
+        motor_state.theta_invpark_cos = math_fast_cos_LUT((uint16_t)(motor_state.theta_invpark * RAD_TO_10BIT));
 
         // CPU load measurement
         tim5cnt[1][1] = TIM2->CNT;
         timegap[1] = tim5cnt[1][1] - tim5cnt[1][0];
-        timegap[2] = tim5cnt[1][1] - tim5cnt[0][0];
     }
 }
 
 /**
  * @brief foc current control loop
  * @param motor Pointer to the motor parameters
- * @param dt Time step
+ * @param Ts Time step
  */
-void FOC_CurrentControl(mc_all_params_t *motor, float dt){
+void FOC_CurrentControl(mc_all_params_t *motor, float Ts){
     mc_state_t *motor_state = motor->motor_state;
     mc_config_t *motor_config = motor->motor_config;
     mc_motor_param_t *motor_param = motor->motor_params;
@@ -257,8 +247,8 @@ void FOC_CurrentControl(mc_all_params_t *motor, float dt){
     float id_err = motor_config->id_target - motor_state->id;
     float iq_err = motor_config->iq_target - motor_state->iq;
 
-    vd_integral += motor_config->foc_current_Ki * id_err * dt;
-    vq_integral += motor_config->foc_current_Ki * iq_err * dt;
+    vd_integral += motor_config->foc_current_Ki * id_err * Ts;
+    vq_integral += motor_config->foc_current_Ki * iq_err * Ts;
 
     motor_state->vd = motor_config->foc_current_Kp * id_err + vd_integral;
     motor_state->vq = motor_config->foc_current_Kp * iq_err + vq_integral;
@@ -318,7 +308,6 @@ void FOC_CurrentControl(mc_all_params_t *motor, float dt){
         motor_state->vq *= scale;
     }
     
-
     //normalize vd and vq
     const float norm_factor = 1.5f / motor_state->vbus;
 	motor_state->vd_mod = norm_factor * motor_state->vd;
@@ -336,7 +325,7 @@ void FOC_CurrentControl(mc_all_params_t *motor, float dt){
     motor_state->vbeta_mod = motor_state->vd_mod * motor_state->theta_invpark_sin + motor_state->vq_mod * motor_state->theta_invpark_cos;
 
     /*SVPWM------------------------------------------------------*/
-    FOC_SVPWM(motor_state->valpha_mod, motor_state->vbeta_mod, motor_config->max_duty_mos, 4200);
+    motor_state->sector_now = FOC_SVPWM(motor_state->valpha_mod, motor_state->vbeta_mod, motor_config->max_duty_mos, 4250);
 
     /*Deadtime compensation------------------------------------------------------*/
 
@@ -348,13 +337,13 @@ void FOC_CurrentControl(mc_all_params_t *motor, float dt){
  * @param motor Pointer to the motor parameters
  * @param dt Time step
  */
-void FOC_SpeedControl(mc_all_params_t *motor, float dt){
+void FOC_SpeedControl(mc_all_params_t *motor, float Ts){
     mc_state_t *motor_state = motor->motor_state;
     mc_config_t *motor_config = motor->motor_config;
     //mc_motor_param_t *motor_param = motor->motor_params;
 
     float speed_Kaw = 3.0f;  // Anti-windup back-calculation gain
-    float omega_max_step = motor_config->omega_slope * dt;  // Maximum allowed change in speed target per control cycle
+    float omega_max_step = motor_config->omega_slope * Ts;  // Maximum allowed change in speed target per control cycle
     static float speed_integral = 0.0f;
     static float omega_ramp_now = 0.0f;
 
@@ -368,10 +357,19 @@ void FOC_SpeedControl(mc_all_params_t *motor, float dt){
     float speed_err = omega_ramp_now - motor_state->omega_est_filter;
     float iq_unsat = motor_config->foc_speed_Kp * speed_err + speed_integral;
     float iq_sat = math_clamp_number(iq_unsat, -20.0f, 20.0f);
-    speed_integral += motor_config->foc_speed_Ki * speed_err * dt + speed_Kaw * (iq_sat - iq_unsat) * dt;
+    speed_integral += motor_config->foc_speed_Ki * speed_err * Ts + speed_Kaw * (iq_sat - iq_unsat) * Ts;
     speed_integral = math_clamp_number(speed_integral, -15.0f, 15.0f);
 
     motor_config->iq_target = iq_sat;
+}
+
+/**
+ * @brief Position control function
+ * @param motor Pointer to the motor parameters
+ * @param Ts Time step
+ */
+void FOC_PositionControl(mc_all_params_t *motor, float Ts){
+
 }
 
 /**
@@ -381,9 +379,9 @@ void FOC_SpeedControl(mc_all_params_t *motor, float dt){
  * @param max_mod is the maximum modulation index (0.0 - 1.0)
  * @param CCR_max is the peak value of the PWM counter.
  */
-void FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max) {
+uint16_t FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max) {
     // Calculate the sector
-    uint32_t sector;
+    uint16_t sector;
     if(u_beta >=0){
         if(u_alpha >=0){
             if(ONE_BY_SQRT3 * u_beta > u_alpha){
@@ -493,6 +491,8 @@ void FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max) {
     TIM1->CCR1 = tA;
     TIM1->CCR2 = tB;
     TIM1->CCR3 = tC;
+
+    return sector;
 }
 
 /**
@@ -596,6 +596,7 @@ fault_state_e FOC_CallibrateCurrentSensors(mc_state_t *motor_state){
  * @return fault_state_e Returns the fault state after calibration.
  */
 fault_state_e FOC_CallibrateEncoder(mc_state_t *motor_state){
+    /*
     FOC_PWMStart();
     motor_state->encoder_offset = 0.0f;  // reset encoder offset before calibration
     FOC_SVPWM(0.032f, 0.0f, 0.95f, 4200);
@@ -605,6 +606,6 @@ fault_state_e FOC_CallibrateEncoder(mc_state_t *motor_state){
     motor_state->encoder_offset = as5047p_read_direct();
     FOC_SVPWM(0.0f, 0.0f, 0.95f, 4200);  // stop the motor
     FOC_PWMStop();
-	
+	*/
     return FAULT_NONE;
 }

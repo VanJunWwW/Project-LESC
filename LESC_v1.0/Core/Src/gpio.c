@@ -51,17 +51,30 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, LED_BLUE_STATUS_Pin|LED_RED_ERROR_Pin|ENC_NSS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, LED_BLUE_STATUS_Pin|LED_RED_ERROR_Pin|DRV_CAL_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(DRV_NSS_GPIO_Port, DRV_NSS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(ENC_NSS_GPIO_Port, ENC_NSS_Pin, GPIO_PIN_SET);
 
-  /*Configure GPIO pins : LED_BLUE_STATUS_Pin LED_RED_ERROR_Pin ENC_NSS_Pin */
-  GPIO_InitStruct.Pin = LED_BLUE_STATUS_Pin|LED_RED_ERROR_Pin|ENC_NSS_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(DRV_EN_GPIO_Port, DRV_EN_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(DRV_NSS_GPIO_Port, DRV_NSS_Pin, GPIO_PIN_SET);
+
+  /*Configure GPIO pins : LED_BLUE_STATUS_Pin LED_RED_ERROR_Pin ENC_NSS_Pin DRV_CAL_Pin */
+  GPIO_InitStruct.Pin = LED_BLUE_STATUS_Pin|LED_RED_ERROR_Pin|ENC_NSS_Pin|DRV_CAL_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : DRV_EN_Pin */
+  GPIO_InitStruct.Pin = DRV_EN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(DRV_EN_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : DRV_FAULT_Pin */
   GPIO_InitStruct.Pin = DRV_FAULT_Pin;

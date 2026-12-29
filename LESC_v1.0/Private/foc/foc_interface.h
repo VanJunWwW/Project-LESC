@@ -11,6 +11,9 @@ extern "C" {
 #include "foc_control.h"
 #include "utilities.h"
 
+//#define TELEMETRY_TYPE_NEXUS
+#define TELEMETRY_TYPE_VOFA
+
 typedef struct __attribute__((packed)){
     uint8_t header[2];  // header bytes 0xAA, 0x55
     uint32_t timestamp;
@@ -19,9 +22,13 @@ typedef struct __attribute__((packed)){
     uint32_t sequence;
     uint16_t flag;
     uint16_t crc;
-} interface_send_t;
+} interface_telemetry_t;  //Nexus
 
-extern interface_send_t interface_telemetry[2];
+typedef struct __attribute__((packed)){
+    float data[60];
+    uint8_t tail[4];
+} interface_telemetry_vofa_t;  //VOFA: JustFloat
+
 extern USBD_HandleTypeDef hUsbDeviceFS;
 extern volatile uint8_t writr_buffer_index;
 extern volatile uint8_t read_buffer_index;

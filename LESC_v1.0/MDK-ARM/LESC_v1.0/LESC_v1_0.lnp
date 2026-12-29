@@ -45,14 +45,12 @@
 "lesc_v1.0\foc_control.o"
 "lesc_v1.0\foc_interface.o"
 "lesc_v1.0\foc_math.o"
-"lesc_v1.0\foc_peripherals.o"
 "lesc_v1.0\utilities.o"
 "lesc_v1.0\sw_i2c.o"
 "lesc_v1.0\sw_spi.o"
 "lesc_v1.0\drv8301.o"
 "lesc_v1.0\drv8323.o"
 "lesc_v1.0\as5047p.o"
-"lesc_v1.0\ma732.o"
 --strict --scatter "LESC_v1.0\LESC_v1_0.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

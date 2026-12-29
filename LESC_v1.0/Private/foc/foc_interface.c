@@ -1,17 +1,32 @@
 #include "foc_interface.h"
 
-interface_send_t interface_telemetry[2] = {0};
+#ifdef TELEMETRY_TYPE_NEXUS
+interface_telemetry_t interface_telemetry[2] = {0};
+#elif defined TELEMETRY_TYPE_VOFA
+interface_telemetry_vofa_t interface_telemetry[2] = {0};
+#endif
+
 volatile uint8_t writr_buffer_index = 0;
 volatile uint8_t read_buffer_index = 1;
 static volatile uint32_t telemetry_update_check_cnt;
 
 void Interface_TelemetryUpdate(void){
-	interface_send_t *telemetry = &interface_telemetry[writr_buffer_index];
-
-	telemetry->header[0] = 0xAA;
-	telemetry->header[1] = 0x55;
+	#ifdef TELEMETRY_TYPE_NEXUS
+	interface_telemetry_t *telemetry = &interface_telemetry[writr_buffer_index];
 	telemetry->timestamp = uwTick;
 	telemetry->length = 60;
+	telemetry->header[0] = 0xAA;
+	telemetry->header[1] = 0x55;
+	telemetry->flag = 0x0000;
+	telemetry->sequence++;
+	telemetry->crc = utils_crc16((uint8_t*)telemetry, sizeof(interface_telemetry_t) - sizeof(uint16_t));
+	#elif defined TELEMETRY_TYPE_VOFA
+	interface_telemetry_vofa_t *telemetry = &interface_telemetry[writr_buffer_index];
+	telemetry->tail[0] = 0x00;
+	telemetry->tail[1] = 0x00;
+	telemetry->tail[2] = 0x80;
+	telemetry->tail[3] = 0x7f;
+	#endif
 
     telemetry->data[0] = ADC1->JDR3;  // raw ADC value for debugging
 	telemetry->data[1] = ADC1->JDR2;  // raw ADC value for debugging
@@ -46,7 +61,7 @@ void Interface_TelemetryUpdate(void){
   	telemetry->data[28] = motor_state.valpha;
   	telemetry->data[29] = motor_state.vbeta;
 
-	telemetry->data[30] = 0;
+	telemetry->data[30] = (float)motor_state.theta_raw;
   	telemetry->data[31] = 0;
   	telemetry->data[32] = 0;
   	telemetry->data[33] = 0;
@@ -79,10 +94,6 @@ void Interface_TelemetryUpdate(void){
   	telemetry->data[58] = 0;
   	telemetry->data[59] = 0;
 
-	telemetry->sequence++;
-	telemetry->flag = 0x0000;
-	telemetry->crc = utils_crc16((uint8_t*)telemetry, sizeof(interface_send_t) - sizeof(uint16_t));
-
 	uint8_t temp_index = writr_buffer_index;
 	writr_buffer_index = read_buffer_index;
 	read_buffer_index = temp_index;
@@ -90,10 +101,13 @@ void Interface_TelemetryUpdate(void){
 }
 
 void USB_Process(void){
-	static __ALIGNED(4) interface_send_t tx_frame;
+	#ifdef TELEMETRY_TYPE_NEXUS
+	static __ALIGNED(4) interface_telemetry_t tx_frame;
+	#elif defined TELEMETRY_TYPE_VOFA
+	static __ALIGNED(4) interface_telemetry_vofa_t tx_frame;
+	#endif
 	static uint32_t last_send_ms;
 	uint32_t now = HAL_GetTick();
-
 	if (hUsbDeviceFS.dev_state != USBD_STATE_CONFIGURED || (now - last_send_ms) < 2U){
 		return;
 	}

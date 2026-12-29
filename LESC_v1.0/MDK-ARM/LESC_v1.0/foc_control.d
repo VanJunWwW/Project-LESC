@@ -55,5 +55,4 @@ lesc_v1.0/foc_control.o: ..\Private\foc\foc_control.c \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_core.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h \
   ..\Private\foc\foc_math.h ..\Private\foc\foc_interface.h \
-  ..\Private\peripherals\encoder\as5047p.h \
-  ..\Private\peripherals\sw_spi.h ..\Private\peripherals\drive\drv8301.h
+  ..\Private\peripherals\drive\drv8323.h

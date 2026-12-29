@@ -85,6 +85,10 @@ void Error_Handler(void);
 #define ADC_VASNS_GPIO_Port GPIOB
 #define ADC_VISNS_Pin GPIO_PIN_11
 #define ADC_VISNS_GPIO_Port GPIOB
+#define DRV_CAL_Pin GPIO_PIN_6
+#define DRV_CAL_GPIO_Port GPIOC
+#define DRV_EN_Pin GPIO_PIN_15
+#define DRV_EN_GPIO_Port GPIOA
 #define DRV_SCLK_Pin GPIO_PIN_10
 #define DRV_SCLK_GPIO_Port GPIOC
 #define DRV_MISO_Pin GPIO_PIN_11

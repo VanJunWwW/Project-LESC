@@ -18,7 +18,7 @@
           <Vendor>STMicroelectronics</Vendor>
           <PackID>Keil.STM32G4xx_DFP.2.2.0</PackID>
           <PackURL>https://www.keil.com/pack/</PackURL>
-          <Cpu>IRAM(0x20000000-0x20007FFF) IROM(0x8000000-0x801FFFF) CLOCK(8000000) FPU2 CPUTYPE("Cortex-M4") TZ</Cpu>
+          <Cpu>IRAM(0x20000000-0x20007FFF) IROM(0x8000000-0x801FFFF)  CLOCK(8000000) FPU2 CPUTYPE("Cortex-M4") TZ</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
           <StartupFile></StartupFile>
           <FlashDriverDll></FlashDriverDll>
@@ -81,7 +81,7 @@
           </BeforeMake>
           <AfterMake>
             <RunUserProg1>0</RunUserProg1>
-            <RunUserProg2>0</RunUserProg2>
+            <RunUserProg2>1</RunUserProg2>
             <UserProg1Name></UserProg1Name>
             <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32G431xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../USB_Device/App;../USB_Device/Target;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;..\Private\foc;..\Private\peripherals;..\Private\peripherals\drive;..\Private\peripherals\encoder</IncludePath>
+              <IncludePath>../Core/Inc;../USB_Device/App;../USB_Device/Target;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;../Private/foc;../Private/peripherals;../Private/peripherals/drive;../Private/peripherals/encoder</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -650,11 +650,6 @@
               <FilePath>..\Private\foc\foc_math.c</FilePath>
             </File>
             <File>
-              <FileName>foc_peripherals.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Private\foc\foc_peripherals.c</FilePath>
-            </File>
-            <File>
               <FileName>utilities.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Private\foc\utilities.c</FilePath>
@@ -688,11 +683,6 @@
               <FileName>as5047p.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Private\peripherals\encoder\as5047p.c</FilePath>
-            </File>
-            <File>
-              <FileName>ma732.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Private\peripherals\encoder\ma732.c</FilePath>
             </File>
           </Files>
         </Group>

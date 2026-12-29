@@ -13,11 +13,7 @@ extern "C" {
 #include "utilities.h"
 #include "foc_math.h"
 #include "foc_interface.h"
-#include "as5047p.h"
-#include "drv8301.h"
-
-
-#define POLE_PAIRS 14
+#include "drv8323.h"
 
 /* Data structures ---------------------------------------------------------*/
 typedef struct{
@@ -56,7 +52,7 @@ typedef struct{
 
     //Encoder
     uint32_t sector_now;
-    float theta_raw;
+    uint16_t theta_raw;
     float theta_now;
     float omega_est;
     float omega_est_filter;
@@ -104,6 +100,12 @@ typedef struct{
     float max_duty;      // max space vector magnitude limit
     float max_duty_mos;  // MOS duty cycle must be below this threshold for accurate current sampling
 
+    // encoder callibration
+    float encoder_callibration_current;
+    float encoder_offset;
+    uint8_t encoder_inverted;
+    uint8_t encoder_ratio;
+
 }mc_config_t;
 
 typedef struct{
@@ -112,7 +114,6 @@ typedef struct{
     float Rs;     // Phase resistance
     float Psi_f;  // flux linkage
     uint8_t pole_pairs;
-
 }mc_motor_param_t;
 
 typedef struct{
@@ -146,7 +147,7 @@ void FOC_PositionControl(mc_all_params_t *motor, float dt);
 //void foc_measure_Inductance();
 //void foc_measure_FluxLinkage();
 
-void FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max);
+uint16_t FOC_SVPWM(float u_alpha,float u_beta,float max_mod, uint32_t CCR_max);
 
 
 #ifdef __cplusplus

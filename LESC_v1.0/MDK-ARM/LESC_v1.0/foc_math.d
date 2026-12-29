@@ -53,5 +53,4 @@ lesc_v1.0/foc_math.o: ..\Private\foc\foc_math.c ..\Private\foc\foc_math.h \
   D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
   ..\Private\foc\datatypes.h ..\Private\foc\conf_LESC_v101.h \
   ..\Core\Inc\spi.h ..\Private\foc\foc_interface.h \
-  ..\Private\peripherals\encoder\as5047p.h \
-  ..\Private\peripherals\sw_spi.h ..\Private\peripherals\drive\drv8301.h
+  ..\Private\peripherals\drive\drv8323.h

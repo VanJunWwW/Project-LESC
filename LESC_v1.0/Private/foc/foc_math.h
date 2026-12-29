@@ -18,7 +18,8 @@ extern "C" {
 #define TWO_BY_THREE     0.6666667f
 #define ONE_BY_THREE     0.3333333f
 
-#define RAD_TO_14BIT     162.9747f // 2^14 / 2pi
+#define RAD_TO_10BIT     162.9747f // 2^10 / 2pi
+#define RAD_TO_16BIT     10430.378f // 2^16 / 2pi
 
 /*Macros Functions ----------------------------------------------------------*/
 #define SQ(x)            ((x) * (x))
